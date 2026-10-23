@@ -7,7 +7,7 @@ import { WelcomeScreen } from "@/components/welcome/welcome-screen";
 export default function Index() {
   return (
     <CalcCanvas
-      appName="Study Planner"
+      appName="AstraPlan"
       tint="teal"
       icon={<AppIcon bare icon={<IconBook size={22} />} className="size-6" />}
       className="max-w-7xl gap-6"
