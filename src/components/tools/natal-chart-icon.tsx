@@ -57,7 +57,7 @@ export function NatalChartIcon({ size = 24, className }: NatalChartIconProps) {
       <path d="M12 5.9 L17.28 15.05 L6.72 15.05 Z" strokeWidth={1.2} />
       <g fill="currentColor" stroke="none">
         {PLANETS.map((p, i) => (
-          <circle key={i} cx={p.cx} cy={p.cy} r="0.85" />
+          <circle key={i} cx={p.cx} cy={p.cy} r="1.05" />
         ))}
       </g>
     </svg>
