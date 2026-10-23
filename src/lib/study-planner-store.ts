@@ -97,13 +97,35 @@ function readStore(): StudyPlannerStore {
   }
 }
 
-function writeStore(data: StudyPlannerStore): void {
+function writeStore(data: StudyPlannerStore, fromRemote = false): void {
   try {
     localStorage.setItem(RAW_KEY, JSON.stringify(data));
   } catch {
     // localStorage quota errors are intentionally ignored in v1.
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
+  if (!fromRemote) remoteSink?.(data.events);
+}
+
+// ── Account sync ───────────────────────────────────────────────────────────
+// localStorage stays the synchronous cache; when signed in, every write is
+// also pushed (debounced) to the user's account so all devices match.
+let remoteSink: ((events: Event[]) => void) | null = null;
+
+export function setRemoteSink(sink: ((events: Event[]) => void) | null) {
+  remoteSink = sink;
+}
+
+/** Replace the local cache with events loaded from the account. */
+export function hydrateFromRemote(raw: unknown): void {
+  const events = Array.isArray(raw)
+    ? raw.slice(0, MAX_EVENTS).map(sanitizeEvent).filter((e): e is Event => e !== null)
+    : [];
+  writeStore({ events }, true);
+}
+
+export function readLocalEvents(): Event[] {
+  return readStore().events;
 }
 
 /** Subscribe to store writes; returns a cleanup fn. */
