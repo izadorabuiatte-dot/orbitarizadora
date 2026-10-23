@@ -11,7 +11,7 @@
 
 ## Etapas
 1. Login (e-mail/senha + Google) e página de perfil com os dados de nascimento.
-2. Cálculo do mapa (sol, lua, ascendente, planetas) e das fases da lua, feito no próprio app.
+2. Cálculo do mapa (sol, lua, ascendente, planetas, casas) e das fases da lua com a Swiss Ephemeris, o mesmo motor de cálculo usado pelo astro.com (o astro.com não oferece conexão direta para outros sites). Vamos conferir alguns mapas lado a lado com o astro.com para garantir que batem.
 3. Trânsitos e aspectos com o mapa natal, por dia da semana.
 4. Dica diária com IA (gerada uma vez por dia por pessoa e guardada, para não gastar à toa).
 5. Mover as tarefas do planner do navegador para a conta.
