@@ -37,7 +37,7 @@ export function WelcomeScreen() {
               field — the thing most worth keeping generous. */}
           <div className="flex shrink-0 flex-col items-center gap-5 px-4 pb-12 pt-4 text-center sm:gap-6 sm:pb-16 sm:pt-8 [@media(max-height:900px)]:gap-4 [@media(max-height:900px)]:pb-8 [@media(max-height:900px)]:pt-0">
             <AppIcon bare icon={<IconBook size={52} />} className="[@media(max-height:800px)]:hidden" />
-            <h1 className="type-h1 text-balance">Study Planner</h1>
+            <h1 className="type-h1 text-balance">AstraPlan</h1>
             <p className="max-w-md text-pretty text-lg text-white/70">
               Spread your studying across the days before each test.
             </p>
