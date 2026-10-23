@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/base/badge";
 import { Reveal, RevealItem } from "@/components/tools/reveal";
 import { DayColumn } from "@/components/day-column";
+import type { DayAstro } from "@/lib/use-astro";
 import { EventTile } from "@/components/event-tile";
 import { DeleteEventDialog } from "@/components/delete-event-dialog";
 import {
@@ -58,7 +59,7 @@ const dropAnimation: DropAnimation = {
  * `useReorderEvents` in `onDragEnd`. Also owns the card-menu delete confirm and
  * the `Reveal` immediate stagger on entry.
  */
-export function WeekGrid({ weekDays, onAdd, onEdit }: WeekGridProps) {
+export function WeekGrid({ weekDays, onAdd, onEdit, astroByDay }: WeekGridProps & { astroByDay?: Record<IsoDate, DayAstro> }) {
   const { eventsByDay } = useWeekEvents(weekDays);
   const { totalsByDay } = useDayTotals(weekDays);
   const { mutate: deleteEvent } = useDeleteEvent();
@@ -151,6 +152,7 @@ export function WeekGrid({ weekDays, onAdd, onEdit }: WeekGridProps) {
                 events={eventsByDay[day] ?? []}
                 totalMinutes={totalsByDay[day] ?? 0}
                 isToday={isToday(day)}
+                astro={astroByDay?.[day]}
                 onAddClick={onAdd}
                 onEventClick={onEdit}
                 onEventDelete={setPendingDeleteId}
