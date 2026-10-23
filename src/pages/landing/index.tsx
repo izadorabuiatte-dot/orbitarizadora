@@ -1,4 +1,4 @@
-import { IconBook } from "@tabler/icons-react";
+import { NatalChartIcon } from "@/components/tools/natal-chart-icon";
 import { CalcCanvas } from "@/components/tools/calc-canvas";
 import { AppIcon } from "@/components/tools/app-icon";
 import { WelcomeScreen } from "@/components/welcome/welcome-screen";
@@ -9,7 +9,7 @@ export default function Index() {
     <CalcCanvas
       appName="AstraPlan"
       tint="teal"
-      icon={<AppIcon bare icon={<IconBook size={22} />} className="size-6" />}
+      icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />}
       className="max-w-7xl gap-6"
     >
       <WelcomeScreen />
