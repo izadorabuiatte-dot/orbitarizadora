@@ -48,7 +48,7 @@ export function WelcomeScreen() {
               asChild
               className="mt-1 h-11 w-full max-w-[320px] bg-white text-[color:var(--tint-pill-text)] shadow-lg hover:bg-white/90 sm:w-auto"
             >
-              <Link to="/plan">Start planning</Link>
+              <Link to="/plan">Monte seu planner astrológico personalizado</Link>
             </Button>
           </div>
         </RevealItem>
