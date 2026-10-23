@@ -328,6 +328,7 @@ export function useClearAll(): { clearAll: () => void } {
       // ignore
     }
     window.dispatchEvent(new Event(CHANGE_EVENT));
+    remoteSink?.([]);
   }, []);
 
   return { clearAll };

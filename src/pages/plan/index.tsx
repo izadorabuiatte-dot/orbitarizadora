@@ -1,13 +1,22 @@
 import { useCallback, useMemo, useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { IconLogout, IconUserEdit } from "@tabler/icons-react";
 import { NatalChartIcon } from "@/components/tools/natal-chart-icon";
 import { CalcCanvas } from "@/components/tools/calc-canvas";
 import { AppIcon } from "@/components/tools/app-icon";
+import { Button } from "@/components/base/button";
 import { WeekHeading } from "@/components/week-heading";
 import { WeekGrid } from "@/components/week-grid";
 import { WeekToolbar } from "@/components/week-toolbar";
 import { EventSheet } from "@/components/event-sheet";
+import { AstroPanel } from "@/components/astro-panel";
 import { useStudyPlannerStore, type Event } from "@/lib/study-planner-store";
 import { getWeekDays, formatWeekTitle, isToday, type IsoDate } from "@/lib/week-utils";
+import { useAuth } from "@/lib/auth";
+import { isProfileComplete, useProfile } from "@/lib/profile";
+import { useAstroWeek } from "@/lib/use-astro";
+import { useCloudSync } from "@/lib/use-cloud-sync";
+import { supabase } from "@/integrations/supabase/client";
 
 interface SheetState {
   open: boolean;
@@ -17,65 +26,61 @@ interface SheetState {
 }
 
 /**
- * Week Planner (`/plan`) — the whole product (calculator shape). The welcome
- * page at `/` leads here. The viewed-week offset is React-only state, never
- * persisted (plan D4); the app always opens on the current week.
+ * Astrological planner (`/plan`) — requires an account and birth data.
+ * The week grid is the original planner; each day also shows the moon phase
+ * and the transits that touch the user's natal chart.
  */
 export default function PlanPage() {
+  const { user, loading: authLoading } = useAuth();
+  const { profile, loading: profileLoading } = useProfile(user?.id);
+  useCloudSync(user?.id);
   const { events } = useStudyPlannerStore();
   const [offset, setOffset] = useState(0);
 
   const weekDays = useMemo(() => getWeekDays(offset), [offset]);
   const weekTitle = useMemo(() => formatWeekTitle(weekDays), [weekDays]);
-  const [sheet, setSheet] = useState<SheetState>({
-    open: false,
-    mode: "add",
-    date: weekDays[0],
-  });
+  const complete = isProfileComplete(profile) ? profile : null;
+  const { natal, days } = useAstroWeek(complete, weekDays);
 
-  const openAdd = useCallback(
-    (date: IsoDate) => setSheet({ open: true, mode: "add", date }),
-    [],
-  );
-  const openAddFromToolbar = useCallback(
-    () => openAdd(weekDays.find(isToday) ?? weekDays[0]),
-    [openAdd, weekDays],
-  );
-  const openEdit = useCallback(
-    (event: Event) =>
-      setSheet({ open: true, mode: "edit", date: event.date, event }),
-    [],
-  );
-  const handleSheetOpenChange = useCallback(
-    (open: boolean) => setSheet((prev) => ({ ...prev, open })),
-    [],
-  );
+  const [sheet, setSheet] = useState<SheetState>({ open: false, mode: "add", date: weekDays[0] });
+  const openAdd = useCallback((date: IsoDate) => setSheet({ open: true, mode: "add", date }), []);
+  const openAddFromToolbar = useCallback(() => openAdd(weekDays.find(isToday) ?? weekDays[0]), [openAdd, weekDays]);
+  const openEdit = useCallback((event: Event) => setSheet({ open: true, mode: "edit", date: event.date, event }), []);
+  const handleSheetOpenChange = useCallback((open: boolean) => setSheet((prev) => ({ ...prev, open })), []);
 
-  const showHint = events.length === 0;
+  if (!authLoading && !user) return <Navigate to="/entrar" replace />;
+  if (user && !profileLoading && !complete) return <Navigate to="/perfil" replace />;
+
+  const ghost = "size-10 p-0 text-white hover:bg-white/10 hover:text-white";
 
   return (
     <CalcCanvas
-      appName="Study Planner"
+      appName="AstraPlan"
       tint="teal"
       icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />}
       actions={
-        <WeekToolbar
-          weekDays={weekDays}
-          weekTitle={weekTitle}
-          onAdd={openAddFromToolbar}
-        />
+        <>
+          <WeekToolbar weekDays={weekDays} weekTitle={weekTitle} onAdd={openAddFromToolbar} />
+          <Button variant="ghost" asChild className={ghost} title="Dados de nascimento" aria-label="Dados de nascimento">
+            <Link to="/perfil"><IconUserEdit className="size-4" /></Link>
+          </Button>
+          <Button variant="ghost" className={ghost} title="Sair" aria-label="Sair" onClick={() => supabase.auth.signOut()}>
+            <IconLogout className="size-4" />
+          </Button>
+        </>
       }
       className="max-w-7xl gap-6"
     >
+      <AstroPanel name={profile?.full_name ?? null} natal={natal} days={days} weekDays={weekDays} />
       <WeekHeading
         weekTitle={weekTitle}
         onPrev={() => setOffset((o) => o - 1)}
         onNext={() => setOffset((o) => o + 1)}
         onToday={() => setOffset(0)}
         isCurrentWeek={offset === 0}
-        showHint={showHint}
+        showHint={events.length === 0}
       />
-      <WeekGrid weekDays={weekDays} onAdd={openAdd} onEdit={openEdit} />
+      <WeekGrid weekDays={weekDays} onAdd={openAdd} onEdit={openEdit} astroByDay={days} />
       <EventSheet
         open={sheet.open}
         onOpenChange={handleSheetOpenChange}
@@ -88,5 +93,4 @@ export default function PlanPage() {
   );
 }
 
-// Dev-only render audit (src/wdyr.ts).
 PlanPage.whyDidYouRender = true;
