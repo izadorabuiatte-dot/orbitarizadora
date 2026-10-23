@@ -12,6 +12,9 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  // Swiss Ephemeris loads its .wasm/.data relative to its own module file;
+  // keep it unbundled in dev (served from node_modules) — prod copies live in public/wasm.
+  optimizeDeps: { exclude: ["swisseph-wasm"] },
   resolve: {
     alias: [
       { find: "@", replacement: path.resolve(__dirname, "./src") },

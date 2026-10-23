@@ -7,6 +7,8 @@ import { EventCard } from "@/components/event-card";
 import { cn } from "@/lib/utils";
 import { formatDayHeader, formatDayTotal, type IsoDate } from "@/lib/week-utils";
 import type { Event } from "@/lib/study-planner-store";
+import type { DayAstro } from "@/lib/use-astro";
+import { describeAspect } from "@/lib/astro";
 
 export interface DayColumnProps {
   date: IsoDate;
@@ -14,6 +16,8 @@ export interface DayColumnProps {
   /** Sum of non-test minutes for this day (from `useDayTotals`). */
   totalMinutes: number;
   isToday: boolean;
+  /** Moon phase + transit aspects to the user's chart for this day. */
+  astro?: DayAstro;
   /** Clicking empty space in the column opens the Add Event sheet for `date`. */
   onAddClick: (date: IsoDate) => void;
   /** Clicking a card (or its menu Edit) opens the Edit sheet. */
@@ -34,6 +38,7 @@ export function DayColumn({
   events,
   totalMinutes,
   isToday,
+  astro,
   onAddClick,
   onEventClick,
   onEventDelete,
@@ -72,6 +77,16 @@ export function DayColumn({
             {formatDayHeader(date)}
           </span>
         </div>
+        {astro ? (
+          <div className="mt-1.5 flex flex-col gap-0.5 text-xs text-white/70">
+            <span>☽ {astro.phase.name}</span>
+            {astro.aspects.slice(0, 2).map((a, i) => (
+              <span key={i} className="truncate" title={describeAspect(a)}>
+                {a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} {a.transit.name} {a.aspect.name} {a.natal.name}
+              </span>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <div
