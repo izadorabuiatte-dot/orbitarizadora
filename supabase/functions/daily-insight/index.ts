@@ -11,7 +11,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const INSTRUCTIONS = `Você é uma astróloga experiente e acolhedora. Escreva em português do Brasil uma dica para o dia, com base no mapa natal e nos trânsitos informados.
-Regras: 3 a 4 frases curtas, tom prático e gentil, sem fatalismo, sem previsões médicas/financeiras. Mencione no máximo 2 aspectos pelo nome. Termine com uma sugestão concreta de foco para o dia. Sem títulos, sem listas, sem emojis.`;
+Regras: 3 a 4 frases curtas, tom prático e gentil, sem fatalismo, sem previsões médicas/financeiras. Cite no máximo 2 aspectos e use SOMENTE aspectos da lista "Aspectos com o mapa" — nunca calcule nem invente outros. Termine com uma sugestão concreta de foco para o dia. Sem títulos, sem listas, sem emojis.`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
