@@ -52,7 +52,7 @@ export default function AuthPage() {
   };
 
   return (
-    <CalcCanvas appName="AstraPlan" tint="teal" icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />} className="max-w-md">
+    <CalcCanvas appName="AstraPlan" tint="galaxy" icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />} className="max-w-md">
       <div className="card-tonal flex flex-col gap-5 rounded-3xl p-6">
         <div className="flex flex-col gap-1 text-center">
           <h1 className="text-2xl font-semibold">{mode === "up" ? "Crie sua conta" : "Bem-vinda de volta"}</h1>

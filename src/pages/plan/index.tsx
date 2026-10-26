@@ -56,7 +56,7 @@ export default function PlanPage() {
   return (
     <CalcCanvas
       appName="AstraPlan"
-      tint="teal"
+      tint="galaxy"
       icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />}
       actions={
         <>

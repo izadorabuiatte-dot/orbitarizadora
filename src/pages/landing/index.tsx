@@ -8,7 +8,7 @@ export default function Index() {
   return (
     <CalcCanvas
       appName="AstraPlan"
-      tint="teal"
+      tint="galaxy"
       icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />}
       className="max-w-7xl gap-6"
     >
