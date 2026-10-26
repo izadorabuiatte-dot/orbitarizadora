@@ -13,6 +13,7 @@ export const tints = {
   indigo: { label: "Indigo", preview: "#443ca6" },
   azure: { label: "Azure", preview: "#0068c4" },
   teal: { label: "Teal", preview: "#0b7e78" },
+  galaxy: { label: "Galaxy", preview: "#2a1a5e" },
 } as const;
 
 export type TintName = keyof typeof tints;
@@ -29,4 +30,4 @@ export type TintName = keyof typeof tints;
  * Those surfaces must carry `data-tint={APP_TINT}` themselves. Importing the
  * name from here is what stops the canvas and the overlays drifting apart.
  */
-export const APP_TINT: TintName = "teal";
+export const APP_TINT: TintName = "galaxy";

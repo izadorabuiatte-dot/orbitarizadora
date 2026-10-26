@@ -146,3 +146,18 @@ export function transitAspects(transits: Position[], natal: NatalChart, limit = 
 export function describeAspect(a: Aspect) {
   return `${a.transit.name} em ${a.aspect.name} com seu ${a.natal.name}`;
 }
+
+/** Aspects between the day's transiting planets themselves (the sky of the day), tightest first. */
+export function skyAspects(transits: Position[], limit = 4): Aspect[] {
+  const found: Aspect[] = [];
+  for (let i = 0; i < transits.length; i++) {
+    for (let j = i + 1; j < transits.length; j++) {
+      const diff = Math.abs(norm(transits[i].lon - transits[j].lon + 180) - 180);
+      for (const a of ASPECTS) {
+        const orb = Math.abs(diff - a.angle);
+        if (orb <= a.orb) found.push({ transit: transits[i], natal: transits[j], aspect: a, orb });
+      }
+    }
+  }
+  return found.sort((a, b) => a.orb - b.orb).slice(0, limit);
+}

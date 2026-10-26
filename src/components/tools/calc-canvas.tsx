@@ -33,8 +33,8 @@ export interface CalcCanvasProps {
  */
 export function CalcCanvas({ appName, icon, actions, tint = "green", children, className }: CalcCanvasProps) {
   return (
-    <div data-tint={tint} className="min-h-screen w-full overflow-x-hidden text-white" style={{ backgroundImage: "var(--tint-gradient)" }}>
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 px-4 backdrop-blur-[14px] sm:px-6" style={{ backgroundColor: "color-mix(in srgb, var(--tint-from) 72%, transparent)" }}>
+    <div data-tint={tint} className="min-h-screen w-full overflow-x-hidden bg-fixed text-white" style={{ backgroundImage: "var(--tint-gradient)", backgroundColor: "var(--tint-from)" }}>
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 px-4 border-b border-white/10 backdrop-blur-[24px] backdrop-saturate-150 sm:px-6" style={{ backgroundColor: "color-mix(in srgb, var(--tint-from) 45%, transparent)" }}>
         <Link to="/" className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
           {icon}
           <span className="truncate whitespace-nowrap text-[15px] font-semibold tracking-tight sm:text-[17px]">{appName}</span>

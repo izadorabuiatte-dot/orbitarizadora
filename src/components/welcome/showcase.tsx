@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { computeTransits, moonPhase, skyAspects } from "@/lib/astro";
+import type { DayAstro } from "@/lib/use-astro";
 import { DndContext } from "@dnd-kit/core";
 import { DayColumn } from "@/components/day-column";
 import { isToday } from "@/lib/week-utils";
@@ -22,6 +24,23 @@ const noop = () => undefined;
 /** One pass of the row. The `Marquee` renders this twice to close the loop. */
 export function DayColumnSet() {
   const week = useMemo(() => buildShowcaseWeek(), []);
+  const [sky, setSky] = useState<Record<string, DayAstro>>({});
+
+  // The real sky of each day this week: moon phase, retrogrades and the
+  // aspects the planets make to each other (no natal chart on the welcome page).
+  useEffect(() => {
+    let alive = true;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    (async () => {
+      const out: Record<string, DayAstro> = {};
+      for (const d of week) {
+        const transits = await computeTransits(d.date, tz);
+        out[d.date] = { transits, phase: moonPhase(transits), aspects: skyAspects(transits) };
+      }
+      if (alive) setSky(out);
+    })().catch(() => undefined);
+    return () => { alive = false; };
+  }, [week]);
 
   return (
     <DndContext>
@@ -46,6 +65,7 @@ export function DayColumnSet() {
               events={day.events}
               totalMinutes={day.totalMinutes}
               isToday={isToday(day.date)}
+              astro={sky[day.date]}
               onAddClick={noop}
               onEventClick={noop}
               onEventDelete={noop}
