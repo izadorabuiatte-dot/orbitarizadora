@@ -77,13 +77,13 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
   const actions: CardAction[] = [
     {
       key: "edit",
-      label: "Edit",
+      label: "Editar",
       icon: IconPencil,
       onSelect: () => onEdit(event),
     },
     {
       key: "delete",
-      label: "Delete",
+      label: "Excluir",
       icon: IconTrash,
       onSelect: () => onDelete(event.id),
       destructive: true,
@@ -115,7 +115,7 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
             outlineOffset: "1px",
           }}
           className={cn(
-            "cursor-pointer gap-0 rounded-xl border-0 p-3 shadow-sm transition-shadow hover:shadow-md lg:p-2.5",
+            "card-glass cursor-pointer gap-0 rounded-xl border-0 p-3 shadow-sm transition-shadow hover:shadow-md lg:p-2.5",
             // Origin slot while the card is in the air: a dashed, empty gap —
             // so it reads as "this card was lifted out of here".
             isDragging &&
@@ -126,7 +126,7 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
           <div className="grid grid-cols-[auto_1fr_auto] items-start gap-x-2 lg:gap-y-2">
             <button
               type="button"
-              aria-label="Drag to reorder"
+              aria-label="Arraste para reordenar"
               className="group/handle relative -m-0.5 shrink-0 cursor-grab touch-none rounded-lg p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
               {...attributes}
               {...listeners}
@@ -148,11 +148,16 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
                   {event.description}
                 </p>
               ) : null}
+              {event.attention ? (
+                <p className="mt-1 rounded-md bg-amber-100/80 px-1.5 py-1 text-[11px] font-medium leading-4 text-amber-900">
+                  ⚠ {event.attention}
+                </p>
+              ) : null}
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {event.isTest ? (
                   <Badge color="amber">
                     <IconFlag className="size-3" />
-                    Test
+                    Prova
                   </Badge>
                 ) : (
                   <Badge color="gray" className="whitespace-nowrap">
@@ -165,7 +170,7 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Actions"
+                  aria-label="Ações"
                   className="-mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground lg:col-start-3 lg:row-start-1 lg:size-6"
                 >
                   <IconDots className="size-4" />

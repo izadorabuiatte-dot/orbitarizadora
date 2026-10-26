@@ -84,12 +84,12 @@ export function EventSheet({
     e.preventDefault();
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      setError("Enter a title for this study block.");
+      setError("Dê um título ao compromisso.");
       return;
     }
     const minutes = Number(duration) || 0;
     if (!isTest && minutes <= 0) {
-      setError("Enter how many minutes you'll study.");
+      setError("Informe a duração em minutos.");
       return;
     }
 
@@ -120,8 +120,8 @@ export function EventSheet({
 
   const sheetTitle =
     mode === "edit"
-      ? "Edit study block"
-      : `Add study block for ${formatDayLong(day)}`;
+      ? "Editar compromisso"
+      : `Novo compromisso — ${formatDayLong(day)}`;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -147,7 +147,7 @@ export function EventSheet({
           {mode === "add" ? (
             <div className="flex flex-col gap-2">
               <span id="event-day-label" className="text-sm font-medium text-white/80">
-                Day
+                Dia
               </span>
               <ToggleGroup
                 type="single"
@@ -174,7 +174,7 @@ export function EventSheet({
 
           <div className="flex flex-col gap-2">
             <label htmlFor="event-title" className="text-sm font-medium text-white/80">
-              Title
+              Título
             </label>
             {/* `field-tonal` is the style pack's field treatment for a colored
                 canvas — white at 14% with a white focus glow. `ring-0` drops
@@ -184,7 +184,7 @@ export function EventSheet({
               maxLength={200}
               value={title}
               autoFocus
-              placeholder="e.g. Bio ch. 4…"
+              placeholder="ex.: Prova de matemática, consulta…"
               className="field-tonal h-11 focus-visible:ring-0 focus-visible:ring-offset-0"
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -195,7 +195,7 @@ export function EventSheet({
 
           <div className="flex flex-col gap-2">
             <label htmlFor="event-duration" className="text-sm font-medium text-white/80">
-              Duration
+              Duração
             </label>
             {/* Unselected chips are a tonal pill; the selected one inverts to
                 solid white with the tint as its text. That is the guidelines'
@@ -216,7 +216,7 @@ export function EventSheet({
                 <ToggleGroupItem
                   key={chip}
                   value={chip}
-                  aria-label={`${chip} minutes`}
+                  aria-label={`${chip} minutos`}
                   className="rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white data-[state=on]:bg-white data-[state=on]:text-[color:var(--tint-pill-text)]"
                 >
                   {chip}
@@ -239,19 +239,19 @@ export function EventSheet({
                   if (error) setError(null);
                 }}
               />
-              <span className="text-sm text-white/70">minutes</span>
+              <span className="text-sm text-white/70">minutos</span>
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="event-description" className="text-sm font-medium text-white/80">
-              Description <span className="text-white/55">(optional)</span>
+              Observações <span className="text-white/55">(opcional)</span>
             </label>
             <Textarea
               id="event-description"
               maxLength={2000}
               value={description}
-              placeholder="Notes, focus areas…"
+              placeholder="Notas, pontos de atenção…"
               className="field-tonal min-h-24 focus-visible:ring-0 focus-visible:ring-offset-0"
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -262,7 +262,7 @@ export function EventSheet({
           <div className="card-tonal flex items-center justify-between rounded-2xl px-4 py-3">
             <span className="flex items-center gap-2 text-sm font-medium">
               <IconFlag className="size-4" />
-              This is the test
+              É uma prova
             </span>
             <Switch
               checked={isTest}
@@ -285,7 +285,7 @@ export function EventSheet({
                 onClick={() => setConfirmOpen(true)}
                 className="self-start px-0 text-rose-200 hover:bg-transparent hover:text-rose-100"
               >
-                Delete event
+                Excluir compromisso
               </Button>
             </div>
           ) : null}
@@ -299,7 +299,7 @@ export function EventSheet({
               type="submit"
               className="w-full bg-white text-[color:var(--tint-pill-text)] shadow-lg hover:bg-white/90 sm:w-auto"
             >
-              Save
+              Salvar
             </Button>
             <Button
               type="button"
@@ -307,7 +307,7 @@ export function EventSheet({
               onClick={() => onOpenChange(false)}
               className="w-full bg-white/10 text-white hover:bg-white/20 hover:text-white sm:w-auto"
             >
-              Cancel
+              Cancelar
             </Button>
           </SheetFooter>
         </form>

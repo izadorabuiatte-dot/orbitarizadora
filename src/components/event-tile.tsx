@@ -1,4 +1,5 @@
 import { format, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { subjectFor } from "@/lib/subjects";
 import type { Event } from "@/lib/study-planner-store";
@@ -20,7 +21,7 @@ export function EventTile({ event, className }: EventTileProps) {
         )}
       >
         <span className="text-[7px] font-bold uppercase tracking-wide text-red-600">
-          {format(day, "MMM")}
+          {format(day, "MMM", { locale: ptBR })}
         </span>
         <span className="mt-px text-[12px] font-semibold tabular-nums text-foreground">
           {format(day, "d")}

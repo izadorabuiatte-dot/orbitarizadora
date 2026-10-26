@@ -39,7 +39,7 @@ export function WelcomeScreen() {
             <AppIcon bare icon={<NatalChartIcon size={52} />} className="[@media(max-height:800px)]:hidden" />
             <h1 className="type-h1 text-balance">AstraPlan</h1>
             <p className="max-w-md text-pretty text-lg text-white/70">
-              Spread your studying across the days before each test.
+              Sua agenda guiada pelo céu do dia e pelo seu mapa astral.
             </p>
             {/* Full width on a phone so the tap target keeps its 44px height;
                 auto width from `sm` up, where a wide button looks stranded. */}

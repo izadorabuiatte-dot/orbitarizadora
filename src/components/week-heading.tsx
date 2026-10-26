@@ -41,7 +41,7 @@ export function WeekHeading({
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Previous week"
+            aria-label="Semana anterior"
             onClick={onPrev}
             className="size-10 text-white hover:bg-white/10 hover:text-white"
           >
@@ -53,7 +53,7 @@ export function WeekHeading({
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Next week"
+            aria-label="Próxima semana"
             onClick={onNext}
             className="size-10 text-white hover:bg-white/10 hover:text-white"
           >
@@ -67,12 +67,12 @@ export function WeekHeading({
           disabled={isCurrentWeek}
           className="ml-auto border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white disabled:opacity-40"
         >
-          Today
+          Hoje
         </Button>
       </div>
       {showHint ? (
         <p className="text-sm text-white/70">
-          Press Add or pick a day to plan your first study block
+          Toque em Adicionar ou escolha um dia para criar seu primeiro compromisso
         </p>
       ) : null}
     </div>

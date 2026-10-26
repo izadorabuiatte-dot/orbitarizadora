@@ -5,9 +5,9 @@ export default function NotFound() {
     <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
         <h1 className="text-3xl font-semibold tracking-tight">404</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Page not found</p>
+        <p className="mt-2 text-sm text-muted-foreground">Página não encontrada</p>
         <Link to="/" className="mt-4 inline-block text-sm text-primary underline underline-offset-4">
-          Go home
+          Voltar ao início
         </Link>
       </div>
     </div>
