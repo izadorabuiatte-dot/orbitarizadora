@@ -26,6 +26,8 @@ export interface Event {
   title: string;
   /** Optional notes / focus areas. */
   description?: string;
+  /** Optional astrological heads-up shown in amber on the card. */
+  attention?: string;
   /** Planned minutes. Test cards use `0` by convention (excluded from totals). */
   durationMinutes: number;
   /** `true` = the test itself (amber flag, excluded from day totals). */
@@ -347,17 +349,17 @@ export function useCopyWeekAsText(weekDays: IsoDate[]): {
 
   const copy = useCallback(
     async (weekTitle: string) => {
-      const lines: string[] = [`Study Plan — ${weekTitle}`, ""];
+      const lines: string[] = [`Planner AstraPlan — ${weekTitle}`, ""];
 
       for (const day of weekDays) {
         lines.push(formatDayLong(day));
 
         const dayEvents = eventsByDay[day] ?? [];
         if (dayEvents.length === 0) {
-          lines.push("  (no events)");
+          lines.push("  (sem compromissos)");
         } else {
           for (const e of dayEvents) {
-            const testMark = e.isTest ? " [TEST]" : "";
+            const testMark = e.isTest ? " [PROVA]" : "";
             const dur = e.isTest
               ? ""
               : ` — ${formatDayTotal(e.durationMinutes)}`;
@@ -367,7 +369,7 @@ export function useCopyWeekAsText(weekDays: IsoDate[]): {
         }
 
         const total = totalsByDay[day] ?? 0;
-        if (total > 0) lines.push(`  Study total: ${formatDayTotal(total)}`);
+        if (total > 0) lines.push(`  Total do dia: ${formatDayTotal(total)}`);
         lines.push("");
       }
 

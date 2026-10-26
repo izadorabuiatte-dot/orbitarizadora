@@ -27,22 +27,22 @@ export function DeleteEventDialog({ open, onOpenChange, onConfirm }: DeleteEvent
       >
         <AlertDialogHeader>
           <AlertDialogTitle className="text-white">
-            Delete this event?
+            Excluir este compromisso?
           </AlertDialogTitle>
           <AlertDialogDescription className="text-white/70">
-            This will permanently remove the event from your plan.
+            Ele será removido do seu planner para sempre.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-            Cancel
+            Cancelar
           </AlertDialogCancel>
           {/* Red, not the white pill, so the one irreversible button never looks safe. */}
           <AlertDialogAction
             onClick={onConfirm}
             className="bg-destructive text-destructive-foreground shadow-lg hover:bg-destructive/90"
           >
-            Delete →
+            Excluir →
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

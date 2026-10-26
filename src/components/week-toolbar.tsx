@@ -29,7 +29,7 @@ export interface WeekToolbarProps {
 
 /**
  * The `calc-canvas` top-bar action slot: three recessive ghost buttons — Print
- * (`window.print()`), Copy (`useCopyWeekAsText` → "Week copied to clipboard"
+ * (`window.print()`), Copy (`useCopyWeekAsText` → "Semana copiada"
  * toast), and Clear all (`useClearAll` behind an `alert-dialog`). Shown only
  * once the user has started (the welcome state has no actions).
  */
@@ -43,7 +43,7 @@ export function WeekToolbar({ weekDays, weekTitle, onAdd }: WeekToolbarProps) {
 
   const handleCopy = async () => {
     await copy(weekTitle);
-    toast.success("Week copied to clipboard");
+    toast.success("Semana copiada");
   };
 
   return (
@@ -51,47 +51,46 @@ export function WeekToolbar({ weekDays, weekTitle, onAdd }: WeekToolbarProps) {
       <Button
         className="size-10 gap-2 bg-white p-0 text-[color:var(--tint-pill-text)] shadow-lg hover:bg-white/90 sm:h-9 sm:w-auto sm:px-3"
         onClick={onAdd}
-        aria-label="Add study block"
-        title="Add study block"
+        aria-label="Adicionar compromisso"
+        title="Adicionar compromisso"
       >
         <IconPlus className="size-4" />
-        <span className="hidden sm:inline">Add</span>
+        <span className="hidden sm:inline">Adicionar</span>
       </Button>
-      <Button variant="ghost" className={ghost} onClick={() => window.print()} aria-label="Print week" title="Print week">
+      <Button variant="ghost" className={ghost} onClick={() => window.print()} aria-label="Imprimir semana" title="Imprimir semana">
         <IconPrinter className="size-4" />
-        <span className="hidden sm:inline">Print</span>
+        <span className="hidden sm:inline">Imprimir</span>
       </Button>
-      <Button variant="ghost" className={ghost} onClick={handleCopy} aria-label="Copy week" title="Copy week">
+      <Button variant="ghost" className={ghost} onClick={handleCopy} aria-label="Copiar semana" title="Copiar semana">
         <IconClipboard className="size-4" />
-        <span className="hidden sm:inline">Copy</span>
+        <span className="hidden sm:inline">Copiar</span>
       </Button>
       <Button
         variant="ghost"
         className={ghost}
         onClick={() => setConfirmOpen(true)}
-        aria-label="Clear plan"
-        title="Clear plan"
+        aria-label="Limpar planner"
+        title="Limpar planner"
       >
         <IconRotateClockwise className="size-4" />
-        <span className="hidden sm:inline">Clear</span>
+        <span className="hidden sm:inline">Limpar</span>
       </Button>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent className="w-[calc(100%-2rem)] rounded-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle>Clear your whole plan?</AlertDialogTitle>
+            <AlertDialogTitle>Limpar todo o planner?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will remove all study blocks and tests from every week. You'll
-              start again with an empty week.
+              Isso apaga todos os compromissos e provas de todas as semanas. Você recomeça com a semana vazia.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={clearAll}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Clear everything
+              Apagar tudo
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
