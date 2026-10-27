@@ -51,7 +51,7 @@ function draftsFor(astro: DayAstro | undefined, dayIndex: number): Draft[] {
     out.push({ title: "Lembrete: ingresso do show de sábado", durationMinutes: 10 });
     if (dayIndex % 3 === 0) out.push({ title: "Estudo de Biologia", durationMinutes: 45, description: "Fotossíntese" });
   }
-  return out.slice(0, 3);
+  return out.filter((d, i) => out.findIndex((o) => o.title === d.title) === i).slice(0, 3);
 }
 
 export interface ShowcaseDay { date: IsoDate; events: Event[]; totalMinutes: number }
