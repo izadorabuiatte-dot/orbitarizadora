@@ -1,7 +1,9 @@
 # Roadmap
 
-- [x] Update HTML meta tags (title, description, og:*, twitter:*) in index.html; verify `npm run build`
-- [x] Fix typecheck/build errors reported in /tmp/observability/build-errors.log, including pre-existing ones
-- [x] Make the existing Study Planner design usable across phone, tablet, and desktop layouts
-- [x] Astrological planner: sign-in, birth-data form, Swiss Ephemeris chart, moon phases, transits/aspects, daily AI tip, planner saved to account
-- [ ] Remaining English labels in the week planner (Add, Print, Mon/Tue…, "Today") — waiting for user to confirm full Portuguese
+- [x] Astrological planner: sign-in, birth data, chart, moon phases, transits, daily AI tip
+- [x] Event cards as Liquid Glass (less translucent, color/opacity tokens ready)
+- [x] Welcome demo: commitments that match the day's sky, with attention notes
+- [x] Translate everything to Portuguese
+- [x] Month calendar page with the day's symbols
+- [ ] Settings to customize glass color and transparency — user will ask later
+- [ ] Suggestions of what to watch for in each transit — user will ask later
