@@ -5,6 +5,7 @@ import Index from "./pages/landing/index";
 import PlanPage from "./pages/plan/index";
 import AuthPage from "./pages/auth/index";
 import ProfilePage from "./pages/profile/index";
+import CalendarPage from "./pages/calendar/index";
 import NotFound from "./pages/not-found";
 import { AuthProvider } from "@/lib/auth";
 
@@ -20,6 +21,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/entrar" element={<AuthPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
+          <Route path="/calendario" element={<CalendarPage />} />
           <Route path="/plan" element={<PlanPage />} />
         </Route>
         <Route path="*" element={<NotFound />} />

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { IconLogout, IconUserEdit } from "@tabler/icons-react";
+import { IconCalendarMonth, IconLogout, IconUserEdit } from "@tabler/icons-react";
 import { NatalChartIcon } from "@/components/tools/natal-chart-icon";
 import { CalcCanvas } from "@/components/tools/calc-canvas";
 import { AppIcon } from "@/components/tools/app-icon";
@@ -61,6 +61,9 @@ export default function PlanPage() {
       actions={
         <>
           <WeekToolbar weekDays={weekDays} weekTitle={weekTitle} onAdd={openAddFromToolbar} />
+          <Button variant="ghost" asChild className={ghost} title="Calendário do mês" aria-label="Calendário do mês">
+            <Link to="/calendario"><IconCalendarMonth className="size-4" /></Link>
+          </Button>
           <Button variant="ghost" asChild className={ghost} title="Dados de nascimento" aria-label="Dados de nascimento">
             <Link to="/perfil"><IconUserEdit className="size-4" /></Link>
           </Button>
