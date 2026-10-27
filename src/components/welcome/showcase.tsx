@@ -3,7 +3,7 @@ import { computeTransits, moonPhase, skyAspects } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
 import { DndContext } from "@dnd-kit/core";
 import { DayColumn } from "@/components/day-column";
-import { isToday } from "@/lib/week-utils";
+import { getWeekDays, isToday } from "@/lib/week-utils";
 import { buildShowcaseWeek } from "./showcase-data";
 
 /**
@@ -23,8 +23,9 @@ const noop = () => undefined;
 
 /** One pass of the row. The `Marquee` renders this twice to close the loop. */
 export function DayColumnSet() {
-  const week = useMemo(() => buildShowcaseWeek(), []);
+  const days = useMemo(() => getWeekDays(0), []);
   const [sky, setSky] = useState<Record<string, DayAstro>>({});
+  const week = useMemo(() => buildShowcaseWeek(sky), [sky]);
 
   // The real sky of each day this week: moon phase, retrogrades and the
   // aspects the planets make to each other (no natal chart on the welcome page).
@@ -33,14 +34,14 @@ export function DayColumnSet() {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     (async () => {
       const out: Record<string, DayAstro> = {};
-      for (const d of week) {
-        const transits = await computeTransits(d.date, tz);
-        out[d.date] = { transits, phase: moonPhase(transits), aspects: skyAspects(transits) };
+      for (const d of days) {
+        const transits = await computeTransits(d, tz);
+        out[d] = { transits, phase: moonPhase(transits), aspects: skyAspects(transits) };
       }
       if (alive) setSky(out);
     })().catch(() => undefined);
     return () => { alive = false; };
-  }, [week]);
+  }, [days]);
 
   return (
     <DndContext>
