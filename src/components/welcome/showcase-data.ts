@@ -21,7 +21,7 @@ function draftsFor(astro: DayAstro | undefined, dayIndex: number): Draft[] {
   const retro = new Set(astro.transits.filter((t) => t.retro).map((t) => t.name));
 
   if (retro.has("Mercúrio") && dayIndex % 2 === 0) {
-    out.push({ title: "Prova de colégio — Matemática", durationMinutes: 0, isTest: true,
+    out.push({ title: "Prova — Matemática", durationMinutes: 0, isTest: true,
       attention: "Mercúrio retrógrado na casa 3: atenção redobrada, revise as contas" });
   }
   for (const a of astro.aspects) {

@@ -29,7 +29,7 @@ export function WelcomeScreen() {
     // Height budget: 3.5rem sticky header + the canvas's own 2.5rem top
     // padding. Its bottom padding is cancelled by `-mb-10` so the field runs to
     // the viewport edge instead of stopping 40px short of it.
-    <div className="-mb-10 flex h-[calc(100svh-3.5rem-2.5rem)] flex-col">
+    <div className="-mb-10 flex min-h-[calc(100svh-3.5rem-2.5rem)] flex-col">
       <Reveal immediate>
         <RevealItem>
           {/* The canvas already adds 2.5rem above this, so `pt` here is on top
@@ -61,7 +61,7 @@ export function WelcomeScreen() {
           than finished. The `min-h` floor stops the field collapsing to nothing
           on a very short window — the page scrolls instead, which is the better
           of the two bad options. */}
-      <div className="relative left-1/2 min-h-[21rem] w-screen flex-1 sm:min-h-[24.5rem] -translate-x-1/2 overflow-hidden pb-10 sm:pb-14">
+      <div className="relative left-1/2 min-h-[21rem] w-screen flex-1 sm:min-h-[24.5rem] -translate-x-1/2 overflow-x-clip pb-10 sm:pb-14">
         {/* Four copies: one set of seven columns is ~2016px, and the track has
             to still cover the screen after sliding a whole copy away. Two left
             blank canvas on the right at the end of every pass. */}
