@@ -136,7 +136,8 @@
  * seam. Sliding a fixed -50% only works at two copies; with more it would jump.
  * See marquee.tsx for how many copies a given set width needs. */
 .marquee {
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
