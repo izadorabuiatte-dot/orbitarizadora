@@ -161,3 +161,69 @@ export function skyAspects(transits: Position[], limit = 4): Aspect[] {
   }
   return found.sort((a, b) => a.orb - b.orb).slice(0, limit);
 }
+
+export interface AspectTiming { start: Date; exact: Date; end: Date }
+
+const JD_UNIX = 2440587.5;
+const jdToDate = (jd: number) => new Date((jd - JD_UNIX) * 86400000);
+const dateToJd = (d: Date) => d.getTime() / 86400000 + JD_UNIX;
+
+/**
+ * When an aspect enters orb, becomes exact and leaves orb, around `around`.
+ * Works for sky aspects (both planets move) and natal ones (pass `fixedLon`).
+ */
+export async function aspectTiming(a: Aspect, around: Date, fixedLon?: number): Promise<AspectTiming | null> {
+  const swe = await loadSwe();
+  const idOf = (name: string) => PLANETS.find((p) => p.name === name)?.id;
+  const id1 = idOf(a.transit.name);
+  const id2 = fixedLon == null ? idOf(a.natal.name) : undefined;
+  if (id1 == null || (fixedLon == null && id2 == null)) return null;
+  const lonAt = (jd: number, id: number) => swe.calc_ut(jd, id, swe.SEFLG_SWIEPH)[0];
+  const orbAt = (jd: number) => {
+    const l2 = fixedLon ?? lonAt(jd, id2!);
+    const diff = Math.abs(norm(lonAt(jd, id1) - l2 + 180) - 180);
+    return Math.abs(diff - a.aspect.angle);
+  };
+  const inOrb = (jd: number) => orbAt(jd) <= a.aspect.orb;
+  const t0 = dateToJd(around);
+  if (!inOrb(t0)) return null;
+  const moon = a.transit.name === "Lua" || a.natal.name === "Lua";
+  const step = moon ? 1 / 24 : 0.25;
+  const maxSteps = moon ? 24 * 6 : 4 * 800;
+  const edge = (dir: 1 | -1) => {
+    let inside = t0;
+    for (let i = 1; i <= maxSteps; i++) {
+      const t = t0 + dir * i * step;
+      if (!inOrb(t)) {
+        let lo = inside, hi = t; // bisect to ~1 minute
+        while (Math.abs(hi - lo) > 1 / 1440) { const mid = (lo + hi) / 2; if (inOrb(mid)) lo = mid; else hi = mid; }
+        return lo;
+      }
+      inside = t;
+    }
+    return inside;
+  };
+  const start = edge(-1), end = edge(1);
+  // exact: scan the window, then refine around the minimum
+  let best = t0, bestOrb = orbAt(t0);
+  const n = 400, w = (end - start) / n;
+  for (let i = 0; i <= n; i++) { const t = start + i * w; const o = orbAt(t); if (o < bestOrb) { bestOrb = o; best = t; } }
+  let lo = Math.max(start, best - w), hi = Math.min(end, best + w);
+  for (let i = 0; i < 60; i++) {
+    const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3;
+    if (orbAt(m1) < orbAt(m2)) hi = m2; else lo = m1;
+  }
+  return { start: jdToDate(start), exact: jdToDate((lo + hi) / 2), end: jdToDate(end) };
+}
+
+/** "28/10 14:32" style label in the user's timezone. */
+export function formatWhen(d: Date) {
+  return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
+}
+
+export function formatDuration(ms: number) {
+  const h = Math.round(ms / 3600000);
+  if (h < 48) return `${h} h`;
+  const d = Math.floor(h / 24), rh = h % 24;
+  return rh ? `${d} dias e ${rh} h` : `${d} dias`;
+}
