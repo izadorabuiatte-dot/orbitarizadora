@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatDayHeader, formatDayTotal, type IsoDate } from "@/lib/week-utils";
 import type { Event } from "@/lib/study-planner-store";
 import type { DayAstro } from "@/lib/use-astro";
-import { describeAspect, signOf } from "@/lib/astro";
+import { describeAspect, formatShort, signOf } from "@/lib/astro";
 
 export interface DayColumnProps {
   date: IsoDate;
@@ -81,11 +81,18 @@ export function DayColumn({
           <div className="mt-1.5 flex flex-col gap-0.5 text-xs text-white/70">
             <span>☽ {astro.phase.name} · Lua em {signOf(astro.transits[1].lon).sign}</span>
             {astro.transits.filter((t) => t.retro).length > 0 ? (
-              <span className="truncate">℞ {astro.transits.filter((t) => t.retro).map((t) => t.name).join(", ")}</span>
+              astro.transits.filter((t) => t.retro).map((t) => (
+                <span key={t.name} className="truncate" title={t.retroPeriod ? `${t.name} retrógrado de ${formatShort(t.retroPeriod.start)} até ${formatShort(t.retroPeriod.end)}` : undefined}>
+                  ℞ {t.name}{t.retroPeriod ? ` · ${formatShort(t.retroPeriod.start).slice(0, 5)}–${formatShort(t.retroPeriod.end).slice(0, 5)}` : ""}
+                </span>
+              ))
             ) : null}
             {astro.aspects.slice(0, 3).map((a, i) => (
-              <span key={i} className="truncate" title={describeAspect(a)}>
-                {a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} {a.transit.name} {a.aspect.name} {a.natal.name}
+              <span key={i} className="flex flex-col" title={a.timing ? `${describeAspect(a)} — início ${formatShort(a.timing.start)}, exato ${formatShort(a.timing.exact)}, fim ${formatShort(a.timing.end)}` : describeAspect(a)}>
+                <span className="truncate">{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} {a.transit.name} {a.aspect.name} {a.natal.name}</span>
+                {a.timing ? (
+                  <span className="truncate text-[10px] text-white/55">exato {formatShort(a.timing.exact)} · {formatShort(a.timing.start).slice(0, 5)}–{formatShort(a.timing.end).slice(0, 5)}</span>
+                ) : null}
               </span>
             ))}
           </div>

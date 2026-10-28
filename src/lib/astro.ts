@@ -31,9 +31,9 @@ export const ASPECTS = [
   { name: "oposição", angle: 180, orb: 3, glyph: "☍" },
 ] as const;
 
-export interface Position { name: string; glyph: string; lon: number; retro?: boolean }
+export interface Position { name: string; glyph: string; lon: number; retro?: boolean; retroPeriod?: { start: Date; end: Date } }
 export interface NatalChart { points: Position[]; asc: number | null; mc: number | null; houses: number[] | null }
-export interface Aspect { transit: Position; natal: Position; aspect: (typeof ASPECTS)[number]; orb: number }
+export interface Aspect { transit: Position; natal: Position; aspect: (typeof ASPECTS)[number]; orb: number; timing?: AspectTiming | null }
 
 let swePromise: Promise<SwissEphType> | null = null;
 export function loadSwe(): Promise<SwissEphType> {
@@ -172,7 +172,17 @@ const dateToJd = (d: Date) => d.getTime() / 86400000 + JD_UNIX;
  * When an aspect enters orb, becomes exact and leaves orb, around `around`.
  * Works for sky aspects (both planets move) and natal ones (pass `fixedLon`).
  */
+const timingCache = new Map<string, AspectTiming[]>();
 export async function aspectTiming(a: Aspect, around: Date, fixedLon?: number): Promise<AspectTiming | null> {
+  const ck = `${a.transit.name}|${a.aspect.name}|${fixedLon ?? a.natal.name}`;
+  const hit = timingCache.get(ck)?.find((t) => t.start <= around && around <= t.end);
+  if (hit) return hit;
+  const res = await computeAspectTiming(a, around, fixedLon);
+  if (res) timingCache.set(ck, [...(timingCache.get(ck) ?? []), res]);
+  return res;
+}
+
+async function computeAspectTiming(a: Aspect, around: Date, fixedLon?: number): Promise<AspectTiming | null> {
   const swe = await loadSwe();
   const idOf = (name: string) => PLANETS.find((p) => p.name === name)?.id;
   const id1 = idOf(a.transit.name);
@@ -226,4 +236,43 @@ export function formatDuration(ms: number) {
   if (h < 48) return `${h} h`;
   const d = Math.floor(h / 24), rh = h % 24;
   return rh ? `${d} dias e ${rh} h` : `${d} dias`;
+}
+
+const retroCache = new Map<string, { start: Date; end: Date }[]>();
+/** Station retrograde → station direct dates for the retrograde period containing `around`. */
+export async function retroPeriod(name: string, around: Date): Promise<{ start: Date; end: Date } | null> {
+  const hit = retroCache.get(name)?.find((r) => r.start <= around && around <= r.end);
+  if (hit) return hit;
+  const id = PLANETS.find((p) => p.name === name)?.id;
+  if (id == null) return null;
+  const swe = await loadSwe();
+  const speed = (jd: number) => swe.calc_ut(jd, id, swe.SEFLG_SWIEPH | swe.SEFLG_SPEED)[3];
+  const t0 = dateToJd(around);
+  if (speed(t0) >= 0) return null;
+  const edge = (dir: 1 | -1) => {
+    let inside = t0;
+    for (let i = 1; i <= 400; i++) {
+      const t = t0 + dir * i;
+      if (speed(t) >= 0) {
+        let lo = inside, hi = t;
+        while (Math.abs(hi - lo) > 1 / 1440) { const m = (lo + hi) / 2; if (speed(m) < 0) lo = m; else hi = m; }
+        return lo;
+      }
+      inside = t;
+    }
+    return inside;
+  };
+  const res = { start: jdToDate(edge(-1)), end: jdToDate(edge(1)) };
+  retroCache.set(name, [...(retroCache.get(name) ?? []), res]);
+  return res;
+}
+
+/** Fills `timing` on each aspect and `retroPeriod` on retrograde planets. Natal aspects pass natal=true. */
+export async function enrichTimings(transits: Position[], aspects: Aspect[], around: Date, natal = false) {
+  for (const a of aspects) a.timing = await aspectTiming(a, around, natal ? a.natal.lon : undefined).catch(() => null);
+  for (const t of transits) if (t.retro) t.retroPeriod = (await retroPeriod(t.name, around).catch(() => null)) ?? undefined;
+}
+
+export function formatShort(d: Date) {
+  return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
 }

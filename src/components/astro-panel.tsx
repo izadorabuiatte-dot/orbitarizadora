@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { IconSparkles } from "@tabler/icons-react";
 import { supabase } from "@/integrations/supabase/client";
-import { describeAspect, signOf, type NatalChart } from "@/lib/astro";
+import { describeAspect, formatDuration, formatWhen, signOf, type NatalChart } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
 import { formatDayHeader, isToday, type IsoDate } from "@/lib/week-utils";
 import { cn } from "@/lib/utils";
@@ -89,7 +89,12 @@ export function AstroPanel({ name, natal, days, weekDays }: Props) {
           ))}
         </div>
         {day ? (
-          <p className="text-sm text-white/70">{day.phase.name} · {day.phase.illumination}% iluminada</p>
+          <>
+            <p className="text-sm text-white/70">{day.phase.name} · {day.phase.illumination}% iluminada</p>
+            {day.transits.filter((t) => t.retroPeriod).map((t) => (
+              <p key={t.name} className="text-xs text-white/70">℞ {t.name} retrógrado: {formatWhen(t.retroPeriod!.start)} → {formatWhen(t.retroPeriod!.end)} ({formatDuration(t.retroPeriod!.end.getTime() - t.retroPeriod!.start.getTime())})</p>
+            ))}
+          </>
         ) : null}
         <p className="text-[15px] leading-relaxed">
           {current?.text ?? (current?.error ? <span className="text-white/70">{current.error}</span> : <span className="text-white/60">Lendo os astros…</span>)}
@@ -97,7 +102,11 @@ export function AstroPanel({ name, natal, days, weekDays }: Props) {
         {day && day.aspects.length > 0 ? (
           <ul className="flex flex-col gap-1 text-sm text-white/80">
             {day.aspects.map((a, i) => (
-              <li key={i}>{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} · {describeAspect(a)} <span className="text-white/50">({a.orb.toFixed(1)}°)</span></li>
+              <li key={i}>{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} · {describeAspect(a)} <span className="text-white/50">({a.orb.toFixed(1)}°)</span>
+                {a.timing ? (
+                  <span className="block text-xs text-white/60">Início {formatWhen(a.timing.start)} · <b>Exato {formatWhen(a.timing.exact)}</b> · Fim {formatWhen(a.timing.end)} · {formatDuration(a.timing.end.getTime() - a.timing.start.getTime())}</span>
+                ) : null}
+              </li>
             ))}
           </ul>
         ) : null}
