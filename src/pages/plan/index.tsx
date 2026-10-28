@@ -9,6 +9,7 @@ import { WeekHeading } from "@/components/week-heading";
 import { WeekGrid } from "@/components/week-grid";
 import { WeekToolbar } from "@/components/week-toolbar";
 import { EventSheet } from "@/components/event-sheet";
+import { GlassSettingsButton } from "@/components/glass-settings-button";
 import { AstroPanel } from "@/components/astro-panel";
 import { useStudyPlannerStore, type Event } from "@/lib/study-planner-store";
 import { getWeekDays, formatWeekTitle, isToday, type IsoDate } from "@/lib/week-utils";
@@ -61,6 +62,7 @@ export default function PlanPage() {
       actions={
         <>
           <WeekToolbar weekDays={weekDays} weekTitle={weekTitle} onAdd={openAddFromToolbar} />
+          <GlassSettingsButton />
           <Button variant="ghost" asChild className={ghost} title="Calendário do mês" aria-label="Calendário do mês">
             <Link to="/calendario"><IconCalendarMonth className="size-4" /></Link>
           </Button>

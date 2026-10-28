@@ -14,6 +14,8 @@ import type { DayAstro } from "@/lib/use-astro";
 import { useStudyPlannerStore } from "@/lib/study-planner-store";
 import { isToday } from "@/lib/week-utils";
 import { cn } from "@/lib/utils";
+import { DayDetailDialog } from "@/components/day-detail-dialog";
+import { GlassSettingsButton } from "@/components/glass-settings-button";
 
 const PHASE_EMOJI = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
 const WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
@@ -30,6 +32,7 @@ export default function CalendarPage() {
     return out;
   }, [month]);
   const [sky, setSky] = useState<Record<string, DayAstro>>({});
+  const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -59,9 +62,12 @@ export default function CalendarPage() {
       tint="galaxy"
       icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />}
       actions={
+        <>
+        <GlassSettingsButton />
         <Button variant="ghost" asChild className={ghost} title="Planner da semana" aria-label="Planner da semana">
           <Link to="/plan"><IconLayoutColumns className="size-4" /></Link>
         </Button>
+        </>
       }
       className="max-w-7xl gap-6"
     >
@@ -90,10 +96,13 @@ export default function CalendarPage() {
             const asp = a?.aspects[0];
             const idx = a ? PHASES.indexOf(a.phase.name) : -1;
             return (
-              <div
+              <button
+                type="button"
                 key={d}
+                onClick={() => setOpen(d)}
+                aria-label={`Ver detalhes de ${d}`}
                 className={cn(
-                  "card-glass flex min-h-20 flex-col gap-0.5 rounded-xl p-1.5 text-foreground sm:min-h-28 sm:p-2",
+                  "card-glass cursor-pointer text-left transition-transform hover:scale-[1.03] flex min-h-20 flex-col gap-0.5 rounded-xl p-1.5 text-foreground sm:min-h-28 sm:p-2",
                   !inMonth && "opacity-40",
                   isToday(d) && "outline outline-2 outline-white",
                 )}
@@ -124,12 +133,13 @@ export default function CalendarPage() {
                     {countByDay[d]} {countByDay[d] === 1 ? "compromisso" : "compr."}
                   </span>
                 ) : null}
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
-      <p className="text-sm text-white/70">🌑 fase da Lua · ☽ signo da Lua · ℞ planetas retrógrados · aspecto mais exato do dia entre os planetas</p>
+      <DayDetailDialog date={open} astro={open ? sky[open] : undefined} events={open ? events.filter((e) => e.date === open) : []} onClose={() => setOpen(null)} />
+      <p className="text-sm text-white/70">Toque em um dia para ver os detalhes. 🌑 fase da Lua · ☽ signo da Lua · ℞ planetas retrógrados · aspecto mais exato do dia entre os planetas</p>
     </CalcCanvas>
   );
 }
