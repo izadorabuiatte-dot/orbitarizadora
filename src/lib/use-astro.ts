@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  computeNatal, computeTransits, moonPhase, transitAspects,
+  computeNatal, computeTransits, enrichTimings, zonedToUtc, moonPhase, transitAspects,
   type Aspect, type NatalChart, type Position,
 } from "@/lib/astro";
 import type { IsoDate } from "@/lib/week-utils";
@@ -33,7 +33,9 @@ export function useAstroWeek(birth: Birth | null, weekDays: IsoDate[]) {
       const out: Record<IsoDate, DayAstro> = {};
       for (const d of weekDays) {
         const transits = await computeTransits(d, birth.timezone);
-        out[d] = { transits, phase: moonPhase(transits), aspects: transitAspects(transits, natal) };
+        const aspects = transitAspects(transits, natal);
+        await enrichTimings(transits, aspects, zonedToUtc(d, "12:00", birth.timezone), true);
+        out[d] = { transits, phase: moonPhase(transits), aspects };
       }
       if (alive) setDays(out);
     })().catch(() => alive && setError(true));

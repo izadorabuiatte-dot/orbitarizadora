@@ -2,7 +2,7 @@ import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
-import { aspectTiming, formatDuration, formatWhen, signOf, skyAspects, zonedToUtc, type AspectTiming } from "@/lib/astro";
+import { aspectTiming, retroPeriod, formatDuration, formatWhen, signOf, skyAspects, zonedToUtc, type AspectTiming } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
 import type { Event } from "@/lib/study-planner-store";
 import { aspectTip, phaseTip, retroTip } from "@/lib/transit-tips";
@@ -14,17 +14,20 @@ export function DayDetailDialog({ date, astro, events, onClose }: Props) {
   const aspects = astro ? skyAspects(astro.transits, 8) : [];
   const retro = astro?.transits.filter((t) => t.retro) ?? [];
   const [timings, setTimings] = useState<(AspectTiming | null)[]>([]);
+  const [retros, setRetros] = useState<Record<string, { start: Date; end: Date } | null>>({});
   const key = aspects.map((a) => a.transit.name + a.aspect.name + a.natal.name).join("|");
   useEffect(() => {
-    setTimings([]);
-    if (!date || !aspects.length) return;
+    setTimings([]); setRetros({});
+    if (!date) return;
     let alive = true;
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const noon = zonedToUtc(date, "12:00", tz);
+    Promise.all(retro.map(async (t) => [t.name, await retroPeriod(t.name, noon).catch(() => null)] as const))
+      .then((r) => alive && setRetros(Object.fromEntries(r)));
     Promise.all(aspects.map((a) => aspectTiming(a, noon).catch(() => null))).then((r) => alive && setTimings(r));
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, key]);
+  }, [date, key, retro.length]);
   return (
     <Dialog open={!!date} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="card-glass max-h-[85svh] overflow-y-auto border-0 sm:max-w-lg">
@@ -43,7 +46,9 @@ export function DayDetailDialog({ date, astro, events, onClose }: Props) {
               <section className="space-y-1">
                 <h3 className="font-semibold">℞ Retrógrados</h3>
                 {retro.map((t) => (
-                  <p key={t.name}><span className="font-medium">{t.glyph} {t.name}:</span> <span className="text-muted-foreground">{retroTip(t.name)}</span></p>
+                  <p key={t.name}><span className="font-medium">{t.glyph} {t.name}:</span> <span className="text-muted-foreground">{retroTip(t.name)}</span>
+                    {retros[t.name] ? <span className="block text-xs">Início: {formatWhen(retros[t.name]!.start)} · Fim: {formatWhen(retros[t.name]!.end)} · Duração: {formatDuration(retros[t.name]!.end.getTime() - retros[t.name]!.start.getTime())}</span> : null}
+                  </p>
                 ))}
               </section>
             ) : null}
