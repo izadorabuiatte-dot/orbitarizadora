@@ -1,7 +1,8 @@
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { signOf, skyAspects } from "@/lib/astro";
+import { useEffect, useState } from "react";
+import { aspectTiming, formatDuration, formatWhen, signOf, skyAspects, zonedToUtc, type AspectTiming } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
 import type { Event } from "@/lib/study-planner-store";
 import { aspectTip, phaseTip, retroTip } from "@/lib/transit-tips";
@@ -12,6 +13,18 @@ interface Props { date: string | null; astro?: DayAstro; events: Event[]; onClos
 export function DayDetailDialog({ date, astro, events, onClose }: Props) {
   const aspects = astro ? skyAspects(astro.transits, 8) : [];
   const retro = astro?.transits.filter((t) => t.retro) ?? [];
+  const [timings, setTimings] = useState<(AspectTiming | null)[]>([]);
+  const key = aspects.map((a) => a.transit.name + a.aspect.name + a.natal.name).join("|");
+  useEffect(() => {
+    setTimings([]);
+    if (!date || !aspects.length) return;
+    let alive = true;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const noon = zonedToUtc(date, "12:00", tz);
+    Promise.all(aspects.map((a) => aspectTiming(a, noon).catch(() => null))).then((r) => alive && setTimings(r));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date, key]);
   return (
     <Dialog open={!!date} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="card-glass max-h-[85svh] overflow-y-auto border-0 sm:max-w-lg">
@@ -39,6 +52,11 @@ export function DayDetailDialog({ date, astro, events, onClose }: Props) {
               {aspects.length ? aspects.map((a, i) => (
                 <div key={i}>
                   <p className="font-medium">{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} {a.transit.name} {a.aspect.name} {a.natal.name} <span className="text-xs text-muted-foreground">(orbe {a.orb.toFixed(1)}°)</span></p>
+                  {timings[i] ? (
+                    <p className="text-xs">
+                      Início: {formatWhen(timings[i]!.start)} · <span className="font-semibold">Exato: {formatWhen(timings[i]!.exact)}</span> · Fim: {formatWhen(timings[i]!.end)} · Duração: {formatDuration(timings[i]!.end.getTime() - timings[i]!.start.getTime())}
+                    </p>
+                  ) : <p className="text-xs text-muted-foreground">Calculando horários…</p>}
                   <p className="text-muted-foreground">{aspectTip(a)}</p>
                 </div>
               )) : <p className="text-muted-foreground">Nenhum aspecto exato hoje.</p>}
