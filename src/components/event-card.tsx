@@ -159,11 +159,12 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
                     <IconFlag className="size-3" />
                     Prova
                   </Badge>
-                ) : (
-                  <Badge color="gray" className="whitespace-nowrap">
-                    {formatDayTotal(event.durationMinutes)}
+                ) : null}
+                {event.time ? (
+                  <Badge color="gray" className="whitespace-nowrap tabular-nums">
+                    {event.time}
                   </Badge>
-                )}
+                ) : null}
               </div>
             </div>
             <DropdownMenu onOpenChange={setMenuOpen}>

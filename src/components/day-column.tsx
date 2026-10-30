@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { EventCard } from "@/components/event-card";
 import { cn } from "@/lib/utils";
-import { formatDayHeader, formatDayTotal, type IsoDate } from "@/lib/week-utils";
+import { formatDayHeader, type IsoDate } from "@/lib/week-utils";
 import type { Event } from "@/lib/study-planner-store";
 import type { DayAstro } from "@/lib/use-astro";
 import { formatShort, formatTime } from "@/lib/astro";
@@ -118,12 +118,6 @@ export function DayColumn({
         </SortableContext>
       </div>
 
-      <div className="mt-auto px-3 pb-3">
-        <Separator className="mb-2 bg-white/20" />
-        <p className="text-sm tabular-nums text-white/70">
-          {formatDayTotal(totalMinutes)}
-        </p>
-      </div>
     </Card>
   );
 }

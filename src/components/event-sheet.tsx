@@ -58,7 +58,7 @@ export function EventSheet({
 
   const [day, setDay] = useState<IsoDate>(date);
   const [title, setTitle] = useState("");
-  const [duration, setDuration] = useState("");
+  const [time, setTime] = useState("");
   const [description, setDescription] = useState("");
   const [isTest, setIsTest] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,15 +70,12 @@ export function EventSheet({
     if (!open) return;
     setDay(date);
     setTitle(event?.title ?? "");
-    setDuration(
-      event && event.durationMinutes > 0 ? String(event.durationMinutes) : "",
-    );
+    setTime(event?.time ?? "");
     setDescription(event?.description ?? "");
     setIsTest(event?.isTest ?? false);
     setError(null);
   }, [open, event, date]);
 
-  const chipValue = DURATION_CHIPS.includes(duration) ? duration : "";
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -87,17 +84,13 @@ export function EventSheet({
       setError("Dê um título ao compromisso.");
       return;
     }
-    const minutes = Number(duration) || 0;
-    if (!isTest && minutes <= 0) {
-      setError("Informe a duração em minutos.");
-      return;
-    }
 
     if (mode === "edit" && event) {
       updateEvent(event.id, {
         title: trimmedTitle,
         description: description.trim() || undefined,
-        durationMinutes: minutes,
+        time: time || undefined,
+        durationMinutes: 0,
         isTest,
       });
     } else {
@@ -105,7 +98,8 @@ export function EventSheet({
         date: day,
         title: trimmedTitle,
         description: description.trim() || undefined,
-        durationMinutes: minutes,
+        time: time || undefined,
+        durationMinutes: 0,
         isTest,
       });
     }
@@ -194,53 +188,16 @@ export function EventSheet({
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="event-duration" className="text-sm font-medium text-white/80">
-              Duração
+            <label htmlFor="event-time" className="text-sm font-medium text-white/80">
+              Horário <span className="text-white/55">(opcional)</span>
             </label>
-            {/* Unselected chips are a tonal pill; the selected one inverts to
-                solid white with the tint as its text. That is the guidelines'
-                rule for options on a colored screen, and the same treatment the
-                primary button uses. */}
-            <ToggleGroup
-              type="single"
-              value={chipValue}
-              onValueChange={(v) => {
-                if (v) {
-                  setDuration(v);
-                  if (error) setError(null);
-                }
-              }}
-              className="flex-wrap justify-start gap-2"
-            >
-              {DURATION_CHIPS.map((chip) => (
-                <ToggleGroupItem
-                  key={chip}
-                  value={chip}
-                  aria-label={`${chip} minutos`}
-                  className="rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white data-[state=on]:bg-white data-[state=on]:text-[color:var(--tint-pill-text)]"
-                >
-                  {chip}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-            {/* "minutes" sits beside the field, not stranded on its own line
-                under it, so the number and its unit read as one thing. */}
-            <div className="flex items-center gap-3">
-              <Input
-                id="event-duration"
-                type="number"
-                min={0}
-                max={1440}
-                inputMode="numeric"
-                value={duration}
-                className="field-tonal h-11 w-28 focus-visible:ring-0 focus-visible:ring-offset-0"
-                onChange={(e) => {
-                  setDuration(e.target.value);
-                  if (error) setError(null);
-                }}
-              />
-              <span className="text-sm text-white/70">minutos</span>
-            </div>
+            <Input
+              id="event-time"
+              type="time"
+              value={time}
+              className="field-tonal h-11 w-36 focus-visible:ring-0 focus-visible:ring-offset-0"
+              onChange={(e) => setTime(e.target.value)}
+            />
           </div>
 
           <div className="flex flex-col gap-2">

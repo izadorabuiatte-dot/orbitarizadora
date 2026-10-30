@@ -28,6 +28,8 @@ export interface Event {
   description?: string;
   /** Optional astrological heads-up shown in amber on the card. */
   attention?: string;
+  /** Optional start time "HH:mm". */
+  time?: string;
   /** Planned minutes. Test cards use `0` by convention (excluded from totals). */
   durationMinutes: number;
   /** `true` = the test itself (amber flag, excluded from day totals). */
