@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import {
-  computeNatal, computeTransits, enrichTimings, zonedToUtc, moonPhase, transitAspects,
-  type Aspect, type NatalChart, type Position,
+  computeNatal, computeTransits, dayHighlights, enrichTimings, zonedToUtc, moonPhase, transitAspects,
+  type Aspect, type DayHighlights, type NatalChart, type Position,
 } from "@/lib/astro";
 import type { IsoDate } from "@/lib/week-utils";
 
-export interface DayAstro { transits: Position[]; phase: ReturnType<typeof moonPhase>; aspects: Aspect[] }
+export interface DayAstro { transits: Position[]; phase: ReturnType<typeof moonPhase>; aspects: Aspect[]; highlights?: DayHighlights }
 
 interface Birth { birth_date: string; birth_time: string; latitude: number; longitude: number; timezone: string }
 
@@ -35,7 +35,7 @@ export function useAstroWeek(birth: Birth | null, weekDays: IsoDate[]) {
         const transits = await computeTransits(d, birth.timezone);
         const aspects = transitAspects(transits, natal);
         await enrichTimings(transits, aspects, zonedToUtc(d, "12:00", birth.timezone), true);
-        out[d] = { transits, phase: moonPhase(transits), aspects };
+        out[d] = { transits, phase: moonPhase(transits), aspects, highlights: await dayHighlights(d, birth.timezone, natal) };
       }
       if (alive) setDays(out);
     })().catch(() => alive && setError(true));
