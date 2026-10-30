@@ -180,13 +180,11 @@ export function WeekGrid({ weekDays, onAdd, onEdit, astroByDay }: WeekGridProps 
                       {activeEvent.isTest ? (
                         <Badge color="amber">
                           <IconFlag className="size-3" />
-                          Test
+                          Prova
                         </Badge>
-                      ) : (
-                        <Badge color="gray" className="whitespace-nowrap">
-                          {formatDayTotal(activeEvent.durationMinutes)}
-                        </Badge>
-                      )}
+                      ) : activeEvent.time ? (
+                        <Badge color="gray" className="whitespace-nowrap">{activeEvent.time}</Badge>
+                      ) : null}
                     </div>
                   </div>
                 </div>
