@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatDayHeader, formatDayTotal, type IsoDate } from "@/lib/week-utils";
 import type { Event } from "@/lib/study-planner-store";
 import type { DayAstro } from "@/lib/use-astro";
-import { formatShort, formatTime, signOf } from "@/lib/astro";
+import { formatShort, formatTime } from "@/lib/astro";
 
 export interface DayColumnProps {
   date: IsoDate;
