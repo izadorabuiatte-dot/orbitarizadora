@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { computeTransits, enrichTimings, moonPhase, skyAspects, zonedToUtc } from "@/lib/astro";
+import { computeTransits, dayHighlights, enrichTimings, moonPhase, skyAspects, zonedToUtc } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
 import { DndContext } from "@dnd-kit/core";
 import { DayColumn } from "@/components/day-column";
@@ -38,7 +38,7 @@ export function DayColumnSet() {
         const transits = await computeTransits(d, tz);
         const aspects = skyAspects(transits);
         await enrichTimings(transits, aspects, zonedToUtc(d, "12:00", tz));
-        out[d] = { transits, phase: moonPhase(transits), aspects };
+        out[d] = { transits, phase: moonPhase(transits), aspects, highlights: await dayHighlights(d, tz) };
       }
       if (alive) setSky(out);
     })().catch(() => undefined);

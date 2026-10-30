@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatDayHeader, formatDayTotal, type IsoDate } from "@/lib/week-utils";
 import type { Event } from "@/lib/study-planner-store";
 import type { DayAstro } from "@/lib/use-astro";
-import { describeAspect, formatShort, signOf } from "@/lib/astro";
+import { formatShort, formatTime } from "@/lib/astro";
 
 export interface DayColumnProps {
   date: IsoDate;
@@ -79,22 +79,18 @@ export function DayColumn({
         </div>
         {astro ? (
           <div className="mt-1.5 flex flex-col gap-0.5 text-xs text-white/70">
-            <span>☽ {astro.phase.name} · Lua em {signOf(astro.transits[1].lon).sign}</span>
-            {astro.transits.filter((t) => t.retro).length > 0 ? (
-              astro.transits.filter((t) => t.retro).map((t) => (
-                <span key={t.name} className="truncate" title={t.retroPeriod ? `${t.name} retrógrado de ${formatShort(t.retroPeriod.start)} até ${formatShort(t.retroPeriod.end)}` : undefined}>
-                  ℞ {t.name}{t.retroPeriod ? ` · ${formatShort(t.retroPeriod.start).slice(0, 5)}–${formatShort(t.retroPeriod.end).slice(0, 5)}` : ""}
-                </span>
-              ))
-            ) : null}
-            {astro.aspects.slice(0, 3).map((a, i) => (
-              <span key={i} className="flex flex-col" title={a.timing ? `${describeAspect(a)} — início ${formatShort(a.timing.start)}, exato ${formatShort(a.timing.exact)}, fim ${formatShort(a.timing.end)}` : describeAspect(a)}>
-                <span className="truncate">{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} {a.transit.name} {a.aspect.name} {a.natal.name}</span>
-                {a.timing ? (
-                  <span className="truncate text-[10px] text-white/55">exato {formatShort(a.timing.exact)} · {formatShort(a.timing.start).slice(0, 5)}–{formatShort(a.timing.end).slice(0, 5)}</span>
-                ) : null}
-              </span>
+            <span>{astro.phase.name}</span>
+            {astro.highlights?.retroStarts.map((r) => (
+              <span key={r.name} className="truncate" title={formatShort(r.at)}>℞ Começo da retrogradação de {r.name} · {formatTime(r.at)}</span>
             ))}
+            {astro.highlights?.ingresses.map((g) => (
+              <span key={g.name} className="truncate" title={formatShort(g.at)}>{g.glyph} entrou em {g.sign} · {formatTime(g.at)}</span>
+            ))}
+            {astro.highlights?.exact ? (
+              <span className="truncate text-sm text-white/85" title={`${astro.highlights.exact.label} — exato ${formatShort(astro.highlights.exact.at)}`}>
+                {astro.highlights.exact.a} {astro.highlights.exact.ag} {astro.highlights.exact.b} <span className="text-[10px] text-white/55">{formatTime(astro.highlights.exact.at)}</span>
+              </span>
+            ) : null}
           </div>
         ) : null}
       </div>

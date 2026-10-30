@@ -276,3 +276,77 @@ export async function enrichTimings(transits: Position[], aspects: Aspect[], aro
 export function formatShort(d: Date) {
   return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
 }
+
+/* ---------- Day highlights: only what *happens* on a given day ---------- */
+export interface DayHighlights {
+  retroStarts: { name: string; glyph: string; at: Date }[];
+  ingresses: { name: string; glyph: string; sign: string; at: Date }[];
+  exact: { a: string; ag: string; b: string; label: string; at: Date } | null;
+}
+const FAST = ["Sol", "Lua", "Mercúrio", "Vênus", "Marte"];
+const ASPECT_WEIGHT: Record<string, number> = { conjunção: 5, oposição: 4, quadratura: 4, trígono: 3, sextil: 2 };
+
+/**
+ * For the local day `isoDate`: planets that turn retrograde, Sun/Moon sign
+ * ingresses, and the single most important exact aspect of a fast planet
+ * (to the natal chart when given, otherwise to another planet in the sky).
+ */
+export async function dayHighlights(isoDate: string, timeZone: string, natal?: NatalChart | null): Promise<DayHighlights> {
+  const swe = await loadSwe();
+  const startJd = dateToJd(zonedToUtc(isoDate, "00:00", timeZone));
+  const lon = (jd: number, id: number) => norm(swe.calc_ut(jd, id, swe.SEFLG_SWIEPH | swe.SEFLG_SPEED)[0]);
+  const spd = (jd: number, id: number) => swe.calc_ut(jd, id, swe.SEFLG_SWIEPH | swe.SEFLG_SPEED)[3];
+  const bisect = (f: (jd: number) => boolean, lo: number, hi: number) => {
+    while (hi - lo > 1 / 1440) { const m = (lo + hi) / 2; if (f(m) === f(lo)) lo = m; else hi = m; }
+    return jdToDate(hi);
+  };
+  const end = startJd + 1;
+  const out: DayHighlights = { retroStarts: [], ingresses: [], exact: null };
+
+  for (const p of PLANETS) {
+    if (p.id > 1 && spd(startJd, p.id) >= 0 && spd(end, p.id) < 0)
+      out.retroStarts.push({ name: p.name, glyph: p.glyph, at: bisect((jd) => spd(jd, p.id) < 0, startJd, end) });
+    if (p.id <= 1) {
+      const s0 = Math.floor(lon(startJd, p.id) / 30), s1 = Math.floor(lon(end, p.id) / 30);
+      if (s0 !== s1) out.ingresses.push({ name: p.name, glyph: p.glyph, sign: SIGNS[s1], at: bisect((jd) => Math.floor(lon(jd, p.id) / 30) === s0, startJd, end) });
+    }
+  }
+
+  // Candidate pairs: fast planet vs natal points or other planets.
+  type Target = { name: string; glyph: string; lonAt: (jd: number) => number; slow: number };
+  const targets: Target[] = natal
+    ? [...natal.points.map((n) => ({ name: n.name, glyph: n.glyph, lonAt: () => n.lon, slow: 1 })),
+       ...(natal.asc != null ? [{ name: "Ascendente", glyph: "AC", lonAt: () => natal.asc!, slow: 1 }] : []),
+       ...(natal.mc != null ? [{ name: "Meio do Céu", glyph: "MC", lonAt: () => natal.mc!, slow: 1 }] : [])]
+    : PLANETS.map((p) => ({ name: p.name, glyph: p.glyph, lonAt: (jd: number) => lon(jd, p.id), slow: p.id / 9 }));
+  let best: { score: number; v: NonNullable<DayHighlights["exact"]> } | null = null;
+  for (const p of PLANETS.filter((x) => FAST.includes(x.name))) {
+    for (const t of targets) {
+      if (t.name === p.name && !natal) continue;
+      if (!natal && FAST.indexOf(t.name) > -1 && FAST.indexOf(t.name) < FAST.indexOf(p.name)) continue; // avoid duplicates
+      for (const a of ASPECTS) {
+        const g = (jd: number) => Math.abs(norm(lon(jd, p.id) - t.lonAt(jd) + 180) - 180) - a.angle;
+        const hours = Array.from({ length: 25 }, (_, i) => startJd + i / 24);
+        const vals = hours.map(g);
+        for (let i = 0; i < 24; i++) {
+          const crosses = Math.sign(vals[i]) !== Math.sign(vals[i + 1]);
+          const touch = a.angle === 0 && i > 0 && vals[i] < 0.6 && vals[i] <= vals[i - 1] && vals[i] <= vals[i + 1];
+          if (!crosses && !touch) continue;
+          let at: Date;
+          if (crosses) at = bisect((jd) => g(jd) > 0, hours[i], hours[i + 1]);
+          else { let lo = hours[i - 1], hi = hours[i + 1]; while (hi - lo > 1 / 1440) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (g(m1) < g(m2)) hi = m2; else lo = m1; } at = jdToDate(lo); }
+          const score = ASPECT_WEIGHT[a.name] * 10 + t.slow * 10 + (p.name === "Lua" ? 0 : 15);
+          if (!best || score > best.score)
+            best = { score, v: { a: p.glyph, ag: a.glyph, b: t.glyph, label: `${p.name} ${a.name} ${natal ? "seu " : ""}${t.name}`, at } };
+          break;
+        }
+      }
+    }
+  }
+  out.exact = best?.v ?? null;
+  return out;
+}
+
+export function formatTime(d: Date) {
+  return new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(d);
+}
