@@ -2,7 +2,6 @@ import { type MouseEvent } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { EventCard } from "@/components/event-card";
 import { cn } from "@/lib/utils";
 import { formatDayHeader, type IsoDate } from "@/lib/week-utils";

@@ -26,7 +26,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
-import { formatDayTotal, type IsoDate } from "@/lib/week-utils";
+import type { IsoDate } from "@/lib/week-utils";
 import type { Event } from "@/lib/study-planner-store";
 
 export interface EventCardProps {
