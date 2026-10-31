@@ -22,7 +22,6 @@ import {
   type Event,
 } from "@/lib/study-planner-store";
 
-const DURATION_CHIPS = ["15", "20", "30", "45", "60"];
 
 export interface EventSheetProps {
   open: boolean;

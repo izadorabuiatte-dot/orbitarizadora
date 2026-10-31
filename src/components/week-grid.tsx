@@ -29,7 +29,7 @@ import {
   useReorderEvents,
   type Event,
 } from "@/lib/study-planner-store";
-import { formatDayTotal, isToday, type IsoDate } from "@/lib/week-utils";
+import { isToday, type IsoDate } from "@/lib/week-utils";
 
 export interface WeekGridProps {
   /** The 7 ISO dates of the viewed week (from `getWeekDays(offset)`). */
