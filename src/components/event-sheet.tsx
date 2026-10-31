@@ -57,6 +57,8 @@ export function EventSheet({
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const [description, setDescription] = useState("");
+  // No switch for this anymore; kept so editing an event already marked as a
+  // prova keeps its flag (the cards still show it) instead of losing it.
   const [isTest, setIsTest] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
