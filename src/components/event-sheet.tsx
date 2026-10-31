@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { IconFlag } from "@tabler/icons-react";
 import {
   Sheet,
   SheetContent,
@@ -9,7 +8,6 @@ import {
 } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Button } from "@/components/base/button";
 import { DeleteEventDialog } from "@/components/delete-event-dialog";
@@ -38,10 +36,10 @@ export interface EventSheetProps {
 
 /**
  * The Add / Edit Event sheet (screenboard). Slides in from the right so the week
- * grid stays visible behind it. Title input, a duration `toggle-group` (15 / 20
- * / 30 / 45 / 60) paired with a number input, description `textarea`, and a test
- * `switch`. Edit mode adds a destructive "Delete event" button gated behind an
- * `alert-dialog`. Wires `useCreateEvent` / `useUpdateEvent` / `useDeleteEvent`.
+ * grid stays visible behind it. Day chips, a title input, an optional time
+ * `input` and an optional observations `textarea`. Edit mode adds a destructive
+ * "Delete event" button gated behind an `alert-dialog`. Wires `useCreateEvent`
+ * / `useUpdateEvent` / `useDeleteEvent`.
  */
 export function EventSheet({
   open,
@@ -59,6 +57,8 @@ export function EventSheet({
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const [description, setDescription] = useState("");
+  // No switch for this anymore; kept so editing an event already marked as a
+  // prova keeps its flag (the cards still show it) instead of losing it.
   const [isTest, setIsTest] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -210,20 +210,6 @@ export function EventSheet({
               placeholder="Notas, pontos de atenção…"
               className="field-tonal min-h-24 focus-visible:ring-0 focus-visible:ring-offset-0"
               onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-
-          {/* The same frosted panel the day columns use, so a row inside the
-              sheet belongs to the same family as the cards behind it. */}
-          <div className="card-tonal flex items-center justify-between rounded-2xl px-4 py-3">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <IconFlag className="size-4" />
-              É uma prova
-            </span>
-            <Switch
-              checked={isTest}
-              onCheckedChange={setIsTest}
-              className="data-[state=unchecked]:bg-white/25 data-[state=checked]:bg-white [&>span]:data-[state=checked]:bg-[color:var(--tint-pill-text)]"
             />
           </div>
 
