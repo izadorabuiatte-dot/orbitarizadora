@@ -1,46 +1,46 @@
 import {
-  IconAtom2Filled,
-  IconBookFilled,
-  IconBulbFilled,
-  IconCalculatorFilled,
-  IconChartPieFilled,
-  IconDeviceDesktopFilled,
-  IconFeatherFilled,
-  IconFlaskFilled,
-  IconGlobeFilled,
-  IconHeadphonesFilled,
-  IconHeartFilled,
-  IconHourglassFilled,
-  IconLeafFilled,
-  IconMessageCircleFilled,
-  IconPaletteFilled,
+  IconAtom2,
+  IconBook,
+  IconBulb,
+  IconCalculator,
+  IconChartPie,
+  IconDeviceDesktop,
+  IconFeather,
+  IconFlask,
+  IconGlobe,
+  IconHeadphones,
+  IconHeart,
+  IconHourglass,
+  IconLeaf,
+  IconMessageCircle,
+  IconPalette,
   type Icon,
 } from "@tabler/icons-react";
 
 export interface Subject {
   icon: Icon;
-  /** Solid tile colour + white or black icon, written out in full so Tailwind keeps them. */
+  /** Soft tinted tile + coloured thin-outline icon, written out in full so Tailwind keeps them. */
   className: string;
 }
 
 const SUBJECTS: Array<{ match: RegExp } & Subject> = [
-  { match: /\bbio/i, icon: IconLeafFilled, className: "bg-green-600 text-white" },
-  { match: /\b(chem|quím)/i, icon: IconFlaskFilled, className: "bg-violet-600 text-white" },
-  { match: /\b(physics|física)/i, icon: IconAtom2Filled, className: "bg-sky-600 text-white" },
-  { match: /\b(matem|math|algebra|calculus|geometry|statistics)/i, icon: IconCalculatorFilled, className: "bg-orange-500 text-white" },
-  { match: /\b(history|históri)/i, icon: IconHourglassFilled, className: "bg-amber-400 text-black" },
-  { match: /\b(portugu|redação|english|essay|literature|poem|poetry|writing)/i, icon: IconFeatherFilled, className: "bg-rose-600 text-white" },
-  { match: /\b(french|spanish|german|italian|latin|chinese|japanese|language)/i, icon: IconMessageCircleFilled, className: "bg-blue-600 text-white" },
-  { match: /\bgeograph/i, icon: IconGlobeFilled, className: "bg-teal-600 text-white" },
-  { match: /\b(computer|coding|programming|python|javascript)/i, icon: IconDeviceDesktopFilled, className: "bg-zinc-800 text-white" },
-  { match: /\b(econ|business|accounting|apresenta|reunião|estágio)/i, icon: IconChartPieFilled, className: "bg-lime-400 text-black" },
-  { match: /\b(psych|lembrete)/i, icon: IconBulbFilled, className: "bg-yellow-300 text-black" },
-  { match: /\b(anatomy|medicine|nursing|health|cirurg|consulta|médic|exame)/i, icon: IconHeartFilled, className: "bg-red-600 text-white" },
-  { match: /\b(art|drawing|design)\b/i, icon: IconPaletteFilled, className: "bg-fuchsia-600 text-white" },
-  { match: /\b(music|show|aniversário|jantar)/i, icon: IconHeadphonesFilled, className: "bg-indigo-600 text-white" },
+  { match: /\bbio/i, icon: IconLeaf, className: "bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/20" },
+  { match: /\b(chem|quím)/i, icon: IconFlask, className: "bg-violet-500/15 text-violet-400 ring-1 ring-violet-400/20" },
+  { match: /\b(physics|física)/i, icon: IconAtom2, className: "bg-sky-500/15 text-sky-400 ring-1 ring-sky-400/20" },
+  { match: /\b(matem|math|algebra|calculus|geometry|statistics)/i, icon: IconCalculator, className: "bg-orange-500/15 text-orange-400 ring-1 ring-orange-400/20" },
+  { match: /\b(history|históri)/i, icon: IconHourglass, className: "bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/20" },
+  { match: /\b(portugu|redação|english|essay|literature|poem|poetry|writing)/i, icon: IconFeather, className: "bg-rose-500/15 text-rose-400 ring-1 ring-rose-400/20" },
+  { match: /\b(french|spanish|german|italian|latin|chinese|japanese|language)/i, icon: IconMessageCircle, className: "bg-blue-500/15 text-blue-400 ring-1 ring-blue-400/20" },
+  { match: /\bgeograph/i, icon: IconGlobe, className: "bg-teal-500/15 text-teal-400 ring-1 ring-teal-400/20" },
+  { match: /\b(computer|coding|programming|python|javascript)/i, icon: IconDeviceDesktop, className: "bg-zinc-400/15 text-zinc-300 ring-1 ring-zinc-300/20" },
+  { match: /\b(econ|business|accounting|apresenta|reunião|estágio)/i, icon: IconChartPie, className: "bg-lime-500/15 text-lime-400 ring-1 ring-lime-400/20" },
+  { match: /\b(psych|lembrete)/i, icon: IconBulb, className: "bg-yellow-500/15 text-yellow-400 ring-1 ring-yellow-400/20" },
+  { match: /\b(anatomy|medicine|nursing|health|cirurg|consulta|médic|exame)/i, icon: IconHeart, className: "bg-red-500/15 text-red-400 ring-1 ring-red-400/20" },
+  { match: /\b(art|drawing|design)\b/i, icon: IconPalette, className: "bg-fuchsia-500/15 text-fuchsia-400 ring-1 ring-fuchsia-400/20" },
+  { match: /\b(music|show|aniversário|jantar)/i, icon: IconHeadphones, className: "bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-400/20" },
 ];
 
-const FALLBACK: Subject = { icon: IconBookFilled, className: "bg-black text-white" };
+const FALLBACK: Subject = { icon: IconBook, className: "bg-white/10 text-white/80 ring-1 ring-white/15" };
 
 /** Guesses a block's subject from its title, so cards get a tile without asking for one. */
 export function subjectFor(title: string): Subject {
