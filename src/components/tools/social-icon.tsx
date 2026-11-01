@@ -29,14 +29,14 @@ export function SocialIcon({ size = 24, className, stroke = 1.5 }: SocialIconPro
       className={cn("shrink-0", className)}
     >
       {/* shared speech bubble, with a small tail hanging toward the pair */}
-      <rect x="9.4" y="2.2" width="5.2" height="4" rx="1.4" />
-      <path d="M11.1 6.2v1.6l1.6-1.6" />
+      <rect x="9.5" y="2" width="5" height="4" rx="1.5" />
+      <path d="M10.7 6v1.5l1.5-1.5" />
       {/* left person */}
-      <circle cx="7.8" cy="11.4" r="2.5" />
-      <path d="M4.5 20.6a3.3 3.3 0 0 1 6.6 0" />
+      <circle cx="7.4" cy="11.6" r="2.4" />
+      <path d="M4.6 20.6a2.8 2.8 0 0 1 5.6 0" />
       {/* right person */}
-      <circle cx="16.2" cy="11.4" r="2.5" />
-      <path d="M12.9 20.6a3.3 3.3 0 0 1 6.6 0" />
+      <circle cx="16.6" cy="11.6" r="2.4" />
+      <path d="M13.8 20.6a2.8 2.8 0 0 1 5.6 0" />
     </svg>
   );
 }
