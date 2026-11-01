@@ -20,6 +20,8 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 
+import { SocialIcon } from "@/components/tools/social-icon";
+
 export interface Subject {
   icon: Icon;
   /** Soft tinted tile + coloured thin-outline icon, written out in full so Tailwind keeps them. */
