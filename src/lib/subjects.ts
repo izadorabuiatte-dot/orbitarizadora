@@ -16,6 +16,7 @@ import {
   IconLeaf,
   IconMessageCircle,
   IconPalette,
+  IconShoppingCart,
   type Icon,
 } from "@tabler/icons-react";
 
