@@ -34,12 +34,12 @@ export function EventTile({ event, className }: EventTileProps) {
   return (
     <span
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-[7px]",
+        "flex size-7 shrink-0 items-center justify-center rounded-md shadow-[0_0_12px_-3px_currentColor]",
         subject.className,
         className,
       )}
     >
-      <subject.icon className="size-4" />
+      <subject.icon className="size-4" stroke={1.75} />
     </span>
   );
 }
