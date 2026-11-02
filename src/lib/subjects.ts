@@ -48,6 +48,7 @@ const SUBJECTS: Array<{ match: RegExp } & Subject> = [
   { match: /\b(yoga|academia|treino|corrida|exercício|pilates)/i, icon: IconBarbell, className: "bg-cyan-500/15 text-cyan-400 ring-1 ring-cyan-400/20" },
   { match: /\b(mercado|compras|supermercado)/i, icon: IconShoppingCart, className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-300/20" },
   { match: /\b(café|encontro|passeio|viagem|dentista)/i, icon: IconCup, className: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-300/20" },
+  { match: /\b(caderno|anatomia|biblioteca|vestibular|simulado|revisao|resumo|materia)/i, icon: NotebookIcon, className: "bg-purple-500/15 text-purple-300 ring-1 ring-purple-400/20" },
 ];
 
 const FALLBACK: Subject = { icon: IconBook, className: "bg-white/10 text-white/80 ring-1 ring-white/15" };
