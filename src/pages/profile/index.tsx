@@ -89,12 +89,13 @@ export default function ProfilePage() {
             <Input id="time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
           </div>
         </div>
-        <div className="relative flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="city">Cidade de nascimento</Label>
           <Input id="city" autoComplete="off" placeholder="Ex.: São Paulo" value={cityQuery}
             onChange={(e) => { setCityQuery(e.target.value); setCity(null); }} className={field} />
           {results.length > 0 ? (
-            <ul className="absolute top-full z-10 mt-1 w-full overflow-hidden rounded-2xl bg-[color:var(--tint-from)] shadow-xl ring-1 ring-white/20">
+            <ul className="max-h-48 w-full overflow-y-auto overscroll-contain rounded-2xl bg-[color:var(--tint-from)] py-1 shadow-xl ring-1 ring-white/20">
+
               {results.map((r) => (
                 <li key={r.id}>
                   <button type="button" className="w-full px-4 py-2.5 text-left text-sm hover:bg-white/10"
