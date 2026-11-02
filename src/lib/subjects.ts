@@ -20,6 +20,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 
+import { NotebookIcon } from "@/components/tools/notebook-icon";
 import { SocialIcon } from "@/components/tools/social-icon";
 
 export interface Subject {
