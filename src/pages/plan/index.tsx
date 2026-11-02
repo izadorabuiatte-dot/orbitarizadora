@@ -49,6 +49,7 @@ export default function PlanPage() {
   const openEdit = useCallback((event: Event) => setSheet({ open: true, mode: "edit", date: event.date, event }), []);
   const handleSheetOpenChange = useCallback((open: boolean) => setSheet((prev) => ({ ...prev, open })), []);
 
+  console.log("[plan-guard]", JSON.stringify({ authLoading, user: user?.id ?? null, profileLoading, complete: !!complete, fields: profile && { d: profile.birth_date, t: profile.birth_time, lat: profile.latitude, lon: profile.longitude, tz: profile.timezone } }));
   if (!authLoading && !user) return <Navigate to="/entrar" replace />;
   if (user && !profileLoading && !complete) return <Navigate to="/perfil" replace />;
 
