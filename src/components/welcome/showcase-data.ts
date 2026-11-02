@@ -26,7 +26,7 @@ function candidatesFor(astro: DayAstro | undefined): Draft[] {
   }
   for (const a of astro.aspects) {
     if (has(a, "Mercúrio")) {
-      out.push({ title: "Prova de Português", time: "10:00", isTest: true,
+      out.push({ title: "Prova — Anatomia", time: "10:00", isTest: true,
         attention: hard(a) ? `Mercúrio ${a.aspect.name} ${other(a, "Mercúrio")}: leia o enunciado duas vezes` : `Mercúrio ${a.aspect.name} ${other(a, "Mercúrio")}: boa memória e clareza` });
       out.push({ title: "Assinar contrato do aluguel", time: "15:00",
         attention: `Mercúrio ${a.aspect.name} ${other(a, "Mercúrio")}: leia cada cláusula com calma` });
