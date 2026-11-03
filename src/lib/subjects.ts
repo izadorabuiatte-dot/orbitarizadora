@@ -29,6 +29,15 @@ export interface Subject {
   className: string;
 }
 
+/**
+ * Titles that read as "study notes" (a notebook, a revision, a mock exam).
+ * Shared by the subject lookup below and by `EventTile`, so a test with one of
+ * these titles carries the notebook glyph instead of the plain calendar page.
+ */
+const STUDY_NOTEBOOK = /\b(caderno|anatomia|biblioteca|vestibular|simulado|revisão|resumo|matéria)/i;
+
+export const isStudyNotebook = (title: string) => STUDY_NOTEBOOK.test(title);
+
 const SUBJECTS: Array<{ match: RegExp } & Subject> = [
   { match: /\bbio/i, icon: IconLeaf, className: "bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/20" },
   { match: /\b(chem|quím)/i, icon: IconFlask, className: "bg-violet-500/15 text-violet-400 ring-1 ring-violet-400/20" },
@@ -46,9 +55,9 @@ const SUBJECTS: Array<{ match: RegExp } & Subject> = [
   { match: /\b(jantar|jantares|aniversário|conversa|festa|amigos|social|rolê|papo|happy hour)/i, icon: SocialIcon, className: "bg-pink-500/15 text-pink-300 ring-1 ring-pink-400/20" },
   { match: /\b(music|show|concerto|festival)/i, icon: IconHeadphones, className: "bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-400/20" },
   { match: /\b(yoga|academia|treino|corrida|exercício|pilates)/i, icon: IconBarbell, className: "bg-cyan-500/15 text-cyan-400 ring-1 ring-cyan-400/20" },
-  { match: /\b(mercado|compras|supermercado)/i, icon: IconShoppingCart, className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-300/20" },
-  { match: /\b(café|encontro|passeio|viagem|dentista)/i, icon: IconCup, className: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-300/20" },
-  { match: /\b(caderno|anatomia|biblioteca|vestibular|simulado|revisão|resumo|matéria)/i, icon: NotebookIcon, className: "bg-purple-500/15 text-purple-300 ring-1 ring-purple-400/20" },
+  { match: /\b(mercado|compras|supermercado)/i, icon: IconShoppingCart, className: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20" },
+  { match: /\b(café|encontro|passeio|viagem|dentista)/i, icon: IconCup, className: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/20" },
+  { match: STUDY_NOTEBOOK, icon: NotebookIcon, className: "bg-purple-500/15 text-purple-400 ring-1 ring-purple-400/20" },
 ];
 
 const FALLBACK: Subject = { icon: IconBook, className: "bg-white/10 text-white/80 ring-1 ring-white/15" };

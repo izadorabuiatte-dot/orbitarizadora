@@ -1,7 +1,7 @@
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { subjectFor } from "@/lib/subjects";
+import { isStudyNotebook, subjectFor } from "@/lib/subjects";
 import type { Event } from "@/lib/study-planner-store";
 
 export interface EventTileProps {
@@ -9,9 +9,10 @@ export interface EventTileProps {
   className?: string;
 }
 
-/** The square on a card's left: a calendar page for a test, a subject icon for a study block. */
+/** The square on a card's left: a calendar page for a test, a subject icon for a study block.
+ * A test whose title is a study notebook (anatomy, revision, mock exam) shows the notebook glyph. */
 export function EventTile({ event, className }: EventTileProps) {
-  if (event.isTest) {
+  if (event.isTest && !isStudyNotebook(event.title)) {
     const day = parseISO(event.date);
     return (
       <span
