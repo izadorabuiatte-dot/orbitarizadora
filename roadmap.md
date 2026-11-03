@@ -8,3 +8,4 @@
 - [x] Settings to customize glass color and transparency — user will ask later
 - [x] Suggestions of what to watch for in each transit — user will ask later
 - [x] Calendar days open a detail view; scroll fix on welcome; drop 'colégio'
+- [x] Demo prova card: 'Prova — Anatomia' with the study-notebook glyph
