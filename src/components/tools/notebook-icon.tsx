@@ -8,9 +8,9 @@ export interface NotebookIconProps {
 }
 
 /**
- * A study notebook — the "notes & study" glyph: a covered pad with three spiral
- * rings punched through the top edge and two ruled lines on the page, drawn with
- * Tabler's thin, rounded strokes so it sits next to the other subject icons.
+ * A study notebook — the "notes & study" glyph: a pad of ruled pages held by a
+ * spiral spine on the left edge, drawn with Tabler's thin, rounded strokes so it
+ * sits next to the other subject icons.
  */
 export function NotebookIcon({ size = 24, className, stroke = 1.5 }: NotebookIconProps) {
   return (
@@ -28,15 +28,17 @@ export function NotebookIcon({ size = 24, className, stroke = 1.5 }: NotebookIco
       focusable="false"
       className={cn("shrink-0", className)}
     >
-      {/* cover */}
-      <rect x="4" y="5" width="16" height="15" rx="2" />
-      {/* spiral rings punched through the top edge */}
-      <path d="M8.4 2.8v4.4" />
-      <path d="M12 2.8v4.4" />
-      <path d="M15.6 2.8v4.4" />
-      {/* ruled lines on the page */}
-      <path d="M8 12h8" />
-      <path d="M8 15.6h5.4" />
+      {/* pages */}
+      <rect x="6" y="3" width="14" height="18" rx="2" />
+      {/* spiral spine: four rings punched through the left edge */}
+      <path d="M4 7h4" />
+      <path d="M4 11h4" />
+      <path d="M4 15h4" />
+      <path d="M4 19h4" />
+      {/* ruled lines */}
+      <path d="M10.5 8.5h6" />
+      <path d="M10.5 12.5h6" />
+      <path d="M10.5 16.5h3.5" />
     </svg>
   );
 }
