@@ -47,9 +47,9 @@ interface CardAction {
 }
 
 /**
- * A compact event card (plan D). Anatomy: `EventTile` (subject icon, or a
- * calendar page for a test — it is also the drag handle, showing the grip on
- * hover) · title, one line of notes, duration or amber "Test" badge · [IconDots]
+ * A compact event card (plan D). Anatomy: `EventTile` (subject icon, or the
+ * study notebook for any exam — it is also the drag handle, showing the grip on
+ * hover) · title, one line of notes, duration or amber "Prova" badge · [IconDots]
  * menu.
  *
  * item-component rules: one action array feeds both the [IconDots] dropdown and
