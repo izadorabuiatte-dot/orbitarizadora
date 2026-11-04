@@ -99,3 +99,22 @@
 [data-sidebar="sidebar"][data-mobile="true"] {
   width: calc(100% - 45px) !important;
 }
+
+/* Native date/time inputs: iPad/iPhone Safari draws them with its own
+ * minimum width and height and ignores the grid track, so the Hora box
+ * pushed past the card and over the Data box. Dropping the native look
+ * makes Safari honour width:100% like any other text field. */
+input[type="date"],
+input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
