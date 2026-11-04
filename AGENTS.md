@@ -7,3 +7,4 @@
 - Every chart number (planets, houses, moon phase, transit aspects) comes from `src/lib/astro.ts`, which wraps the Swiss Ephemeris (`swisseph-wasm`; its .wasm/.data are copied to `public/wasm/`). Why: one engine keeps results matching astro.com.
 - Planner events stay in a synchronous localStorage cache and are mirrored per user to the `planner_data` row via `use-cloud-sync`. Why: keeps the drag-and-drop store synchronous while syncing devices.
 - Daily AI tips are generated server-side in the `daily-insight` function, once per user per day, and cached in `daily_insights`. Why: avoids repeat AI charges.
+- Native date/time inputs always sit in `min-w-0` cells with room to spare, stacking to one column when the panel is narrow. Why: Safari and Firefox refuse to shrink them below their intrinsic width, so they spill past the card edge and collide with the neighbouring field.
