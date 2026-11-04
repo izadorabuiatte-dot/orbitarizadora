@@ -18,7 +18,7 @@ const schema = z.object({
   birth_time: z.string().regex(/^\d{2}:\d{2}/, "Informe a hora de nascimento"),
 });
 
-const field = "border-white/30 bg-white/10 text-white placeholder:text-white/50 [color-scheme:dark]";
+const field = "min-w-0 border-white/30 bg-white/10 text-white placeholder:text-white/50 [color-scheme:dark]";
 
 export default function ProfilePage() {
   const { user, loading: authLoading } = useAuth();
@@ -69,7 +69,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <CalcCanvas appName="AstraPlan" tint="galaxy" icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />} className="max-w-md">
+    <CalcCanvas appName="AstraPlan" tint="galaxy" icon={<AppIcon bare icon={<NatalChartIcon size={22} />} className="size-6" />} className="max-w-lg">
       <form onSubmit={submit} className="card-tonal flex flex-col gap-4 rounded-3xl p-6">
         <div className="flex flex-col gap-1 text-center">
           <h1 className="text-2xl font-semibold">Seus dados de nascimento</h1>
@@ -79,12 +79,12 @@ export default function ProfilePage() {
           <Label htmlFor="name">Nome</Label>
           <Input id="name" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} className={field} disabled={loading} />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1.5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="date">Data</Label>
             <Input id="date" type="date" value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} className={field} />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="time">Hora</Label>
             <Input id="time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
           </div>
