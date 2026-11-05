@@ -17,8 +17,8 @@ function buildSummary(natal: NatalChart, day: DayAstro) {
   const natalTxt = natal.points.map((p) => `${p.name} ${signOf(p.lon).label}`).join("; ");
   const asc = natal.asc != null ? `Ascendente ${signOf(natal.asc).label}` : "";
   const transits = day.transits.map((p) => `${p.name} ${signOf(p.lon).label}${p.retro ? " (retrógrado)" : ""}`).join("; ");
-  const aspects = day.aspects.map((a) => `${describeAspect(a)} (orbe ${a.orb.toFixed(1)}°)`).join("; ") || "nenhum aspecto exato";
-  return `Mapa natal: ${natalTxt}. ${asc}.\nTrânsitos do dia: ${transits}.\nFase da lua: ${day.phase.name}.\nAspectos com o mapa: ${aspects}.`;
+  const txt = (list: typeof day.aspects) => list.map((a) => `${describeAspect(a)} (orbe ${a.orb.toFixed(1)}°)`).join("; ") || "nenhum aspecto exato";
+  return `Mapa natal: ${natalTxt}. ${asc}.\nTrânsitos do dia: ${transits}.\nFase da lua: ${day.phase.name}.\nAspectos de planetas rápidos (Sol, Lua, Mercúrio, Vênus, Marte): ${txt(day.aspects.filter((a) => isFastPlanet(a.transit.name)))}.\nAspectos de planetas lentos (Júpiter a Plutão): ${txt(day.aspects.filter((a) => !isFastPlanet(a.transit.name)))}.`;
 }
 
 export function AstroPanel({ name, natal, days, weekDays }: Props) {
@@ -100,15 +100,29 @@ export function AstroPanel({ name, natal, days, weekDays }: Props) {
           {current?.text ?? (current?.error ? <span className="text-white/70">{current.error}</span> : <span className="text-white/60">Lendo os astros…</span>)}
         </p>
         {day && day.aspects.length > 0 ? (
-          <ul className="flex flex-col gap-1 text-sm text-white/80">
-            {day.aspects.map((a, i) => (
-              <li key={i}>{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} · {describeAspect(a)} <span className="text-white/50">({a.orb.toFixed(1)}°)</span>
-                {a.timing ? (
-                  <span className="block text-xs text-white/60">Início {formatWhen(a.timing.start)} · <b>Exato {formatWhen(a.timing.exact)}</b> · Fim {formatWhen(a.timing.end)} · {formatDuration(a.timing.end.getTime() - a.timing.start.getTime())}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-2 text-sm text-white/80">
+            {[
+              { title: "Planetas rápidos", fast: true },
+              { title: "Planetas lentos", fast: false },
+            ].map((group) => {
+              const list = day.aspects.filter((a) => isFastPlanet(a.transit.name) === group.fast);
+              if (!list.length) return null;
+              return (
+                <div key={group.title} className="flex flex-col gap-1">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-white/50">{group.title}</h3>
+                  <ul className="flex flex-col gap-1">
+                    {list.map((a, i) => (
+                      <li key={i}>{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} · {describeAspect(a)} <span className="text-white/50">({a.orb.toFixed(1)}°)</span>
+                        {a.timing ? (
+                          <span className="block text-xs text-white/60">Início {formatWhen(a.timing.start)} · <b>Exato {formatWhen(a.timing.exact)}</b> · Fim {formatWhen(a.timing.end)} · {formatDuration(a.timing.end.getTime() - a.timing.start.getTime())}</span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
         ) : null}
       </section>
     </div>
