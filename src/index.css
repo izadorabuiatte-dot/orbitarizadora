@@ -118,3 +118,9 @@ input[type="time"]::-webkit-date-and-time-value {
   text-align: left;
   margin: 0;
 }
+
+/* Neon glyph lines — a bright hue with a self-coloured halo, the text version of the
+ * glow the agenda tiles carry (shadow-[0_0_12px_-3px_currentColor]). */
+.neon {
+  text-shadow: 0 0 4px currentColor, 0 0 10px currentColor;
+}
