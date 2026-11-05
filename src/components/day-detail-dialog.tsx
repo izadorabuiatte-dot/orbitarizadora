@@ -2,7 +2,7 @@ import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
-import { aspectTiming, retroPeriod, formatDuration, formatWhen, signOf, skyAspects, zonedToUtc, type AspectTiming } from "@/lib/astro";
+import { aspectTiming, retroPeriod, formatDuration, formatWhen, signOf, skyAspects, zonedToUtc, isFastPlanet, type AspectTiming } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
 import type { Event } from "@/lib/study-planner-store";
 import { aspectTip, phaseTip, retroTip } from "@/lib/transit-tips";
@@ -54,17 +54,28 @@ export function DayDetailDialog({ date, astro, events, onClose }: Props) {
             ) : null}
             <section className="space-y-2">
               <h3 className="font-semibold">Aspectos do dia — no que prestar atenção</h3>
-              {aspects.length ? aspects.map((a, i) => (
-                <div key={i}>
-                  <p className="font-medium">{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} {a.transit.name} {a.aspect.name} {a.natal.name} <span className="text-xs text-muted-foreground">(orbe {a.orb.toFixed(1)}°)</span></p>
-                  {timings[i] ? (
-                    <p className="text-xs">
-                      Início: {formatWhen(timings[i]!.start)} · <span className="font-semibold">Exato: {formatWhen(timings[i]!.exact)}</span> · Fim: {formatWhen(timings[i]!.end)} · Duração: {formatDuration(timings[i]!.end.getTime() - timings[i]!.start.getTime())}
-                    </p>
-                  ) : <p className="text-xs text-muted-foreground">Calculando horários…</p>}
-                  <p className="text-muted-foreground">{aspectTip(a)}</p>
-                </div>
-              )) : <p className="text-muted-foreground">Nenhum aspecto exato hoje.</p>}
+              {aspects.length ? [
+                { title: "Planetas rápidos — Sol, Lua, Mercúrio, Vênus, Marte", fast: true },
+                { title: "Planetas lentos — Júpiter, Saturno, Urano, Netuno e Plutão", fast: false },
+              ].map((group) => {
+                const list = aspects.map((a, i) => ({ a, i })).filter(({ a }) => isFastPlanet(a.transit.name) === group.fast);
+                return (
+                  <div key={group.title} className="space-y-1.5">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.title}</h4>
+                    {list.length ? list.map(({ a, i }) => (
+                      <div key={i}>
+                        <p className="font-medium">{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} {a.transit.name} {a.aspect.name} {a.natal.name} <span className="text-xs text-muted-foreground">(orbe {a.orb.toFixed(1)}°)</span></p>
+                        {timings[i] ? (
+                          <p className="text-xs">
+                            Início: {formatWhen(timings[i]!.start)} · <span className="font-semibold">Exato: {formatWhen(timings[i]!.exact)}</span> · Fim: {formatWhen(timings[i]!.end)} · Duração: {formatDuration(timings[i]!.end.getTime() - timings[i]!.start.getTime())}
+                          </p>
+                        ) : <p className="text-xs text-muted-foreground">Calculando horários…</p>}
+                        <p className="text-muted-foreground">{aspectTip(a)}</p>
+                      </div>
+                    )) : <p className="text-xs text-muted-foreground">Nenhum aspecto exato hoje.</p>}
+                  </div>
+                );
+              }) : <p className="text-muted-foreground">Nenhum aspecto exato hoje.</p>}
             </section>
             <section className="space-y-1">
               <h3 className="font-semibold">Compromissos</h3>

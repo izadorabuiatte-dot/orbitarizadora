@@ -284,6 +284,8 @@ export interface DayHighlights {
   exact: { a: string; ag: string; b: string; label: string; at: Date } | null;
 }
 const FAST = ["Sol", "Lua", "Mercúrio", "Vênus", "Marte"];
+/** Fast (personal) planets vs slow (generational) ones — used to split the day's predictions. */
+export const isFastPlanet = (name: string) => FAST.includes(name);
 const ASPECT_WEIGHT: Record<string, number> = { conjunção: 5, oposição: 4, quadratura: 4, trígono: 3, sextil: 2 };
 
 /**
