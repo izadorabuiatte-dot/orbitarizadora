@@ -2,7 +2,7 @@ import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
-import { aspectTiming, retroPeriod, formatDuration, formatWhen, signOf, skyAspects, zonedToUtc, type AspectTiming } from "@/lib/astro";
+import { aspectTiming, retroPeriod, formatDuration, formatWhen, signOf, skyAspects, zonedToUtc, isFastPlanet, type AspectTiming } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
 import type { Event } from "@/lib/study-planner-store";
 import { aspectTip, phaseTip, retroTip } from "@/lib/transit-tips";
