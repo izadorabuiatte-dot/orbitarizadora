@@ -1,6 +1,7 @@
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { aspectTiming, retroPeriod, formatDuration, formatWhen, signOf, skyAspects, zonedToUtc, isFastPlanet, type AspectTiming } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
@@ -42,26 +43,27 @@ export function DayDetailDialog({ date, astro, events, onClose }: Props) {
               <h3 className="font-semibold">☽ {astro.phase.name} · Lua em {signOf(astro.transits[1].lon).sign}</h3>
               <p className="text-muted-foreground">{phaseTip(astro.phase.name)}</p>
             </section>
-            {retro.length ? (
-              <section className="space-y-1">
-                <h3 className="font-semibold">℞ Retrógrados</h3>
-                {retro.map((t) => (
+            <Tabs defaultValue="retro" className="w-full">
+              <TabsList className="w-full bg-white/10">
+                <TabsTrigger value="retro" className="flex-1 gap-1 text-xs data-[state=active]:bg-white/90">℞ Retrógrados</TabsTrigger>
+                <TabsTrigger value="fast" className="flex-1 text-xs data-[state=active]:bg-white/90">Planetas rápidos</TabsTrigger>
+                <TabsTrigger value="slow" className="flex-1 text-xs data-[state=active]:bg-white/90">Planetas lentos</TabsTrigger>
+              </TabsList>
+              <TabsContent value="retro" className="space-y-1.5">
+                {retro.length ? retro.map((t) => (
                   <p key={t.name}><span className="font-medium">{t.glyph} {t.name}:</span> <span className="text-muted-foreground">{retroTip(t.name)}</span>
                     {retros[t.name] ? <span className="block text-xs">Início: {formatWhen(retros[t.name]!.start)} · Fim: {formatWhen(retros[t.name]!.end)} · Duração: {formatDuration(retros[t.name]!.end.getTime() - retros[t.name]!.start.getTime())}</span> : null}
                   </p>
-                ))}
-              </section>
-            ) : null}
-            <section className="space-y-2">
-              <h3 className="font-semibold">Aspectos do dia — no que prestar atenção</h3>
-              {aspects.length ? [
-                { title: "Planetas rápidos — Sol, Lua, Mercúrio, Vênus, Marte", fast: true },
-                { title: "Planetas lentos — Júpiter, Saturno, Urano, Netuno e Plutão", fast: false },
+                )) : <p className="text-muted-foreground">Nenhum planeta retrógrado hoje.</p>}
+              </TabsContent>
+              {[
+                { value: "fast", fast: true, planets: "Sol, Lua, Mercúrio, Vênus e Marte" },
+                { value: "slow", fast: false, planets: "Júpiter, Saturno, Urano, Netuno e Plutão" },
               ].map((group) => {
                 const list = aspects.map((a, i) => ({ a, i })).filter(({ a }) => isFastPlanet(a.transit.name) === group.fast);
                 return (
-                  <div key={group.title} className="space-y-1.5">
-                    <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.title}</h4>
+                  <TabsContent key={group.value} value={group.value} className="space-y-1.5">
+                    <p className="text-xs text-muted-foreground">{group.planets} — no que prestar atenção.</p>
                     {list.length ? list.map(({ a, i }) => (
                       <div key={i}>
                         <p className="font-medium">{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} {a.transit.name} {a.aspect.name} {a.natal.name} <span className="text-xs text-muted-foreground">(orbe {a.orb.toFixed(1)}°)</span></p>
@@ -72,11 +74,11 @@ export function DayDetailDialog({ date, astro, events, onClose }: Props) {
                         ) : <p className="text-xs text-muted-foreground">Calculando horários…</p>}
                         <p className="text-muted-foreground">{aspectTip(a)}</p>
                       </div>
-                    )) : <p className="text-xs text-muted-foreground">Nenhum aspecto exato hoje.</p>}
-                  </div>
+                    )) : <p className="text-muted-foreground">Nenhum aspecto exato hoje.</p>}
+                  </TabsContent>
                 );
-              }) : <p className="text-muted-foreground">Nenhum aspecto exato hoje.</p>}
-            </section>
+              })}
+            </Tabs>
             <section className="space-y-1">
               <h3 className="font-semibold">Compromissos</h3>
               {events.length ? events.map((e) => (
