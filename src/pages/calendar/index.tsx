@@ -18,6 +18,12 @@ import { DayDetailDialog } from "@/components/day-detail-dialog";
 import { GlassSettingsButton } from "@/components/glass-settings-button";
 
 const PHASE_EMOJI = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+/** Three-letter Moon-sign tags for the month grid (a plain slice would cut "Leão" into "Leã"). */
+const SIGN_ABBR: Record<string, string> = {
+  "Áries": "Ári", "Touro": "Tou", "Gêmeos": "Gêm", "Câncer": "Can", "Leão": "Leão", "Virgem": "Vir",
+  "Libra": "Lib", "Escorpião": "Esc", "Sagitário": "Sag", "Capricórnio": "Cap", "Aquário": "Aqu", "Peixes": "Pei",
+};
+const signAbbr = (sign: string) => SIGN_ABBR[sign] ?? sign.slice(0, 3);
 const WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 
 /** Month view (`/calendario`): every day's moon phase, Moon sign, retrogrades and tightest sky aspect. */
@@ -95,6 +101,7 @@ export default function CalendarPage() {
             const retro = a?.transits.filter((t) => t.retro) ?? [];
             const asp = a?.aspects[0];
             const idx = a ? PHASES.indexOf(a.phase.name) : -1;
+            const moon = a ? signOf(a.transits[1].lon).sign : null;
             return (
               <button
                 type="button"
@@ -102,34 +109,35 @@ export default function CalendarPage() {
                 onClick={() => setOpen(d)}
                 aria-label={`Ver detalhes de ${d}`}
                 className={cn(
-                  "card-glass cursor-pointer text-left transition-transform hover:scale-[1.03] flex min-h-20 flex-col gap-0.5 rounded-xl p-1.5 text-foreground sm:min-h-28 sm:p-2",
-                  !inMonth && "opacity-40",
+                  "card-night cursor-pointer text-left transition-transform hover:scale-[1.03] flex min-h-20 flex-col gap-0.5 rounded-xl p-1.5 text-white sm:min-h-28 sm:p-2",
+                  !inMonth && "opacity-45",
                   isToday(d) && "outline outline-2 outline-white",
                 )}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold tabular-nums">{format(parseISO(d), "d")}</span>
-                  {a ? <span className="text-sm" title={a.phase.name}>{PHASE_EMOJI[idx]}</span> : null}
-                </div>
-                {a ? (
-                  <>
-                    <span className="truncate text-[10px] text-muted-foreground sm:text-xs" title={`Lua em ${signOf(a.transits[1].lon).sign}`}>
-                      ☽ {signOf(a.transits[1].lon).sign.slice(0, 3)}
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-sm font-semibold tabular-nums text-white">{format(parseISO(d), "d")}</span>
+                  {a && moon ? (
+                    <span
+                      className="flex min-w-0 items-center gap-1 text-sm"
+                      title={`Lua ${a.phase.name} · Lua em ${moon}`}
+                    >
+                      <span aria-hidden>{PHASE_EMOJI[idx]}</span>
+                      <span className="truncate text-[10px] font-medium text-white sm:text-xs">{signAbbr(moon)}</span>
                     </span>
-                    {retro.length ? (
-                      <span className="truncate text-[10px] font-medium text-amber-700 sm:text-xs" title={`Retrógrados: ${retro.map((t) => t.name).join(", ")}`}>
-                        ℞ {retro.map((t) => t.glyph).join("")}
-                      </span>
-                    ) : null}
-                    {asp ? (
-                      <span className="hidden truncate text-xs text-muted-foreground sm:block" title={`${asp.transit.name} ${asp.aspect.name} ${asp.natal.name}`}>
-                        {asp.transit.glyph}{asp.aspect.glyph}{asp.natal.glyph}
-                      </span>
-                    ) : null}
-                  </>
+                  ) : null}
+                </div>
+                {retro.length ? (
+                  <span className="neon truncate text-[10px] font-medium text-cyan-300 sm:text-xs" title={`Retrógrados: ${retro.map((t) => t.name).join(", ")}`}>
+                    ℞ {retro.map((t) => t.glyph).join("")}
+                  </span>
+                ) : null}
+                {asp ? (
+                  <span className="neon hidden truncate text-xs text-fuchsia-300 sm:block" title={`${asp.transit.name} ${asp.aspect.name} ${asp.natal.name}`}>
+                    {asp.transit.glyph}{asp.aspect.glyph}{asp.natal.glyph}
+                  </span>
                 ) : null}
                 {countByDay[d] ? (
-                  <span className="mt-auto self-start rounded-full bg-primary/15 px-1.5 text-[10px] font-medium text-primary">
+                  <span className="mt-auto self-start rounded-full bg-white/12 px-1.5 text-[10px] font-medium text-white/80 ring-1 ring-white/20">
                     {countByDay[d]} {countByDay[d] === 1 ? "compromisso" : "compr."}
                   </span>
                 ) : null}
@@ -139,7 +147,7 @@ export default function CalendarPage() {
         </div>
       </div>
       <DayDetailDialog date={open} astro={open ? sky[open] : undefined} events={open ? events.filter((e) => e.date === open) : []} onClose={() => setOpen(null)} />
-      <p className="text-sm text-white/70">Toque em um dia para ver os detalhes. 🌑 fase da Lua · ☽ signo da Lua · ℞ planetas retrógrados · aspecto mais exato do dia entre os planetas</p>
+      <p className="text-sm text-white/70">Toque em um dia para ver os detalhes. 🌑 fase da Lua com o signo ao lado · ℞ planetas retrógrados · aspecto mais exato do dia entre os planetas</p>
     </CalcCanvas>
   );
 }
