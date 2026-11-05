@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { IconSparkles } from "@tabler/icons-react";
 import { supabase } from "@/integrations/supabase/client";
-import { describeAspect, formatDuration, formatWhen, signOf, type NatalChart } from "@/lib/astro";
+import { describeAspect, formatDuration, formatWhen, signOf, isFastPlanet, type NatalChart } from "@/lib/astro";
 import type { DayAstro } from "@/lib/use-astro";
 import { formatDayHeader, isToday, type IsoDate } from "@/lib/week-utils";
 import { cn } from "@/lib/utils";
