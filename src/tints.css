@@ -90,3 +90,16 @@
   backdrop-filter: blur(18px) saturate(1.6);
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
 }
+
+/* Month-grid day cells: the same frosted glass, but tinted with deep space instead of
+ * the user's card colour, so the white Moon-sign tag and the neon aspect lines always
+ * have a dark bed to sit on — whatever they picked in the glass settings. */
+.card-night {
+  background: linear-gradient(145deg,
+    rgb(28 18 72 / 0.86) 0%,
+    rgb(11 8 38 / 0.74) 100%) !important;
+  border: 1px solid rgb(255 255 255 / 0.26) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 8px 24px -10px rgb(0 0 0 / 0.6) !important;
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}

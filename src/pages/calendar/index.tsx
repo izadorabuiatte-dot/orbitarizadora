@@ -18,6 +18,12 @@ import { DayDetailDialog } from "@/components/day-detail-dialog";
 import { GlassSettingsButton } from "@/components/glass-settings-button";
 
 const PHASE_EMOJI = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+/** Three-letter Moon-sign tags for the month grid (a plain slice would cut "Leão" into "Leã"). */
+const SIGN_ABBR: Record<string, string> = {
+  "Áries": "Ári", "Touro": "Tou", "Gêmeos": "Gêm", "Câncer": "Can", "Leão": "Leão", "Virgem": "Vir",
+  "Libra": "Lib", "Escorpião": "Esc", "Sagitário": "Sag", "Capricórnio": "Cap", "Aquário": "Aqu", "Peixes": "Pei",
+};
+const signAbbr = (sign: string) => SIGN_ABBR[sign] ?? sign.slice(0, 3);
 const WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 
 /** Month view (`/calendario`): every day's moon phase, Moon sign, retrogrades and tightest sky aspect. */
