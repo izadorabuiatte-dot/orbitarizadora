@@ -147,7 +147,7 @@ export default function CalendarPage() {
         </div>
       </div>
       <DayDetailDialog date={open} astro={open ? sky[open] : undefined} events={open ? events.filter((e) => e.date === open) : []} onClose={() => setOpen(null)} />
-      <p className="text-sm text-white/70">Toque em um dia para ver os detalhes. 🌑 fase da Lua · ☽ signo da Lua · ℞ planetas retrógrados · aspecto mais exato do dia entre os planetas</p>
+      <p className="text-sm text-white/70">Toque em um dia para ver os detalhes. 🌑 fase da Lua com o signo ao lado · ℞ planetas retrógrados · aspecto mais exato do dia entre os planetas</p>
     </CalcCanvas>
   );
 }
