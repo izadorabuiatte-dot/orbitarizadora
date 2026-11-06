@@ -121,7 +121,7 @@ export default function CalendarPage() {
                       className="flex min-w-0 items-center gap-1 text-sm"
                       title={`Lua ${a.phase.name} · Lua em ${moon}`}
                     >
-                      <span aria-hidden>{PHASE_EMOJI[idx]}</span>
+                      <span aria-hidden className="moon-ice">{PHASE_EMOJI[idx]}</span>
                       <span className="truncate text-[10px] font-medium text-white sm:text-xs">{signAbbr(moon)}</span>
                     </span>
                   ) : null}
@@ -147,7 +147,7 @@ export default function CalendarPage() {
         </div>
       </div>
       <DayDetailDialog date={open} astro={open ? sky[open] : undefined} events={open ? events.filter((e) => e.date === open) : []} onClose={() => setOpen(null)} />
-      <p className="text-sm text-white/70">Toque em um dia para ver os detalhes. 🌑 fase da Lua com o signo ao lado · ℞ planetas retrógrados · aspecto mais exato do dia entre os planetas</p>
+      <p className="text-sm text-white/70">Toque em um dia para ver os detalhes. <span aria-hidden className="moon-ice">🌑</span> fase da Lua com o signo ao lado · ℞ planetas retrógrados · aspecto mais exato do dia entre os planetas</p>
     </CalcCanvas>
   );
 }
