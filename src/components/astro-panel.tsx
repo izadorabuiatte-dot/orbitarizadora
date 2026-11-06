@@ -5,6 +5,7 @@ import { describeAspect, formatDuration, formatWhen, signOf, isFastPlanet, type 
 import type { DayAstro } from "@/lib/use-astro";
 import { formatDayHeader, isToday, type IsoDate } from "@/lib/week-utils";
 import { cn } from "@/lib/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface Props {
   name: string | null;
@@ -88,28 +89,32 @@ export function AstroPanel({ name, natal, days, weekDays }: Props) {
             </button>
           ))}
         </div>
-        {day ? (
-          <>
-            <p className="text-sm text-white/70">{day.phase.name} · {day.phase.illumination}% iluminada</p>
-            {day.transits.filter((t) => t.retroPeriod).map((t) => (
-              <p key={t.name} className="text-xs text-white/70">℞ {t.name} retrógrado: {formatWhen(t.retroPeriod!.start)} → {formatWhen(t.retroPeriod!.end)} ({formatDuration(t.retroPeriod!.end.getTime() - t.retroPeriod!.start.getTime())})</p>
-            ))}
-          </>
-        ) : null}
+        {day ? <p className="text-sm text-white/70">{day.phase.name} · {day.phase.illumination}% iluminada</p> : null}
         <p className="text-[15px] leading-relaxed">
           {current?.text ?? (current?.error ? <span className="text-white/70">{current.error}</span> : <span className="text-white/60">Lendo os astros…</span>)}
         </p>
-        {day && day.aspects.length > 0 ? (
-          <div className="flex flex-col gap-2 text-sm text-white/80">
+        {day ? (
+          <Tabs defaultValue="retro" className="w-full text-sm text-white/80">
+            <TabsList className="w-full bg-white/10 text-white/70">
+              <TabsTrigger value="retro" className="flex-1 text-xs data-[state=active]:bg-white data-[state=active]:text-[color:var(--tint-pill-text)]">℞ Retrógrados</TabsTrigger>
+              <TabsTrigger value="fast" className="flex-1 text-xs data-[state=active]:bg-white data-[state=active]:text-[color:var(--tint-pill-text)]">Rápidos</TabsTrigger>
+              <TabsTrigger value="slow" className="flex-1 text-xs data-[state=active]:bg-white data-[state=active]:text-[color:var(--tint-pill-text)]">Lentos</TabsTrigger>
+            </TabsList>
+            <TabsContent value="retro" className="flex flex-col gap-1">
+              {day.transits.filter((t) => t.retro).length ? day.transits.filter((t) => t.retro).map((t) => (
+                <p key={t.name}>℞ {t.glyph} {t.name} retrógrado
+                  {t.retroPeriod ? <span className="block text-xs text-white/60">{formatWhen(t.retroPeriod.start)} → {formatWhen(t.retroPeriod.end)} ({formatDuration(t.retroPeriod.end.getTime() - t.retroPeriod.start.getTime())})</span> : null}
+                </p>
+              )) : <p className="text-white/60">Nenhum planeta retrógrado neste dia.</p>}
+            </TabsContent>
             {[
-              { title: "Planetas rápidos", fast: true },
-              { title: "Planetas lentos", fast: false },
+              { value: "fast", fast: true },
+              { value: "slow", fast: false },
             ].map((group) => {
               const list = day.aspects.filter((a) => isFastPlanet(a.transit.name) === group.fast);
-              if (!list.length) return null;
               return (
-                <div key={group.title} className="flex flex-col gap-1">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-white/50">{group.title}</h3>
+                <TabsContent key={group.value} value={group.value}>
+                  {!list.length ? <p className="text-white/60">Nenhum aspecto exato neste dia.</p> : null}
                   <ul className="flex flex-col gap-1">
                     {list.map((a, i) => (
                       <li key={i}>{a.transit.glyph} {a.aspect.glyph} {a.natal.glyph} · {describeAspect(a)} <span className="text-white/50">({a.orb.toFixed(1)}°)</span>
@@ -119,10 +124,10 @@ export function AstroPanel({ name, natal, days, weekDays }: Props) {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </TabsContent>
               );
             })}
-          </div>
+          </Tabs>
         ) : null}
       </section>
     </div>
