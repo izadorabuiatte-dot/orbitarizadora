@@ -1,3 +1,4 @@
+import { GravityStars } from "@/components/gravity-stars";
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export interface CalcCanvasProps {
 export function CalcCanvas({ appName, icon, actions, tint = "green", children, className }: CalcCanvasProps) {
   return (
     <div data-tint={tint} className="min-h-screen w-full overflow-x-hidden bg-fixed text-white" style={{ backgroundImage: "var(--tint-gradient)", backgroundColor: "var(--tint-from)" }}>
+      <GravityStars />
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 px-4 border-b border-white/10 backdrop-blur-[24px] backdrop-saturate-150 sm:px-6" style={{ backgroundColor: "color-mix(in srgb, var(--tint-from) 45%, transparent)" }}>
         <Link to="/" className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
           {icon}
@@ -42,7 +44,7 @@ export function CalcCanvas({ appName, icon, actions, tint = "green", children, c
         {actions ? <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-3">{actions}</div> : null}
       </header>
 
-      <main className={cn("mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-10 sm:px-6", className)}>
+      <main className={cn("relative z-10 mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-10 sm:px-6", className)}>
         {children}
       </main>
     </div>
