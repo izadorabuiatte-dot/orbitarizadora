@@ -1,0 +1,25 @@
+{
+  "name": "Órbita — Agenda Astrológica",
+  "short_name": "Órbita",
+  "description": "Sua agenda guiada pelo céu do dia e pelo seu mapa astral.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#171133",
+  "theme_color": "#171133",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

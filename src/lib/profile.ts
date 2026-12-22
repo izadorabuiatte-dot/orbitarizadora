@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { doc, getDoc } from "firebase/firestore";
+import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
 
 export interface Profile {
   id: string;
@@ -13,41 +14,103 @@ export interface Profile {
 }
 
 export const isProfileComplete = (p: Profile | null): p is Profile & {
-  birth_date: string; birth_time: string; latitude: number; longitude: number; timezone: string;
+  birth_date: string;
+  birth_time: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
 } => !!p && !!p.birth_date && !!p.birth_time && p.latitude != null && p.longitude != null && !!p.timezone;
+
+const DEFAULT_GUEST_PROFILE: Profile = {
+  id: "guest-user",
+  full_name: "Izadora",
+  birth_date: "1995-05-02",
+  birth_time: "07:58:00",
+  birth_place: "Uberlândia, MG, Brasil",
+  latitude: -18.91861,
+  longitude: -48.27722,
+  timezone: "America/Sao_Paulo",
+};
 
 export function useProfile(userId: string | undefined) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
 
-  // "Are we still waiting for this exact user's row?" — derived rather than a
-  // flag, so a cold load can't briefly report "loaded, no birth data" in the
-  // render between the account resolving and its lookup starting. That flash
-  // bounced signed-in people straight off /plan and back to the form.
   const loading = userId != null && loadedFor !== userId;
 
   useEffect(() => {
-    if (!userId) { setProfile(null); return; }
+    if (!userId) {
+      setProfile(null);
+      return;
+    }
     let alive = true;
-    supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", userId)
-      .maybeSingle()
-      .then(({ data }) => {
+
+    const localProfileStr = localStorage.getItem("astraplan_profile");
+    let localProfile: Profile | null = null;
+    if (localProfileStr) {
+      try {
+        localProfile = JSON.parse(localProfileStr) as Profile;
+      } catch {
+        localProfile = null;
+      }
+    }
+
+    if (userId === "guest-user") {
+      const isLegacyDefault =
+        localProfile?.id === "guest-user" &&
+        localProfile.birth_date === "1998-05-15" &&
+        localProfile.birth_time?.startsWith("14:30") &&
+        localProfile.birth_place === "São Paulo, SP, Brasil";
+      setProfile(
+        localProfile?.id === "guest-user" && !isLegacyDefault
+          ? localProfile
+          : DEFAULT_GUEST_PROFILE,
+      );
+      setLoadedFor(userId);
+      return;
+    }
+
+    const path = `users/${userId}`;
+    getDoc(doc(db, "users", userId))
+      .then((snap) => {
         if (!alive) return;
-        setProfile((data as Profile | null) ?? null);
+        if (snap.exists()) {
+          const data = snap.data() as Profile;
+          setProfile(data);
+        } else {
+          setProfile(localProfile?.id === userId ? localProfile : null);
+        }
         setLoadedFor(userId);
+      })
+      .catch((err) => {
+        if (!alive) return;
+        try {
+          handleFirestoreError(err, OperationType.GET, path);
+        } catch {
+          setProfile(localProfile?.id === userId ? localProfile : null);
+          setLoadedFor(userId);
+        }
       });
-    return () => { alive = false; };
+
+    return () => {
+      alive = false;
+    };
   }, [userId, nonce]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
   return { profile, loading, reload };
 }
 
-export interface CityResult { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number; timezone: string }
+export interface CityResult {
+  id: number;
+  name: string;
+  admin1?: string;
+  country?: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+}
 
 /** City search (Open-Meteo geocoding — returns coordinates + IANA timezone). */
 export async function searchCities(query: string): Promise<CityResult[]> {

@@ -5,8 +5,8 @@ import { componentTagger } from "lovable-tagger";
 
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
-    port: 8080,
+    host: "0.0.0.0",
+    port: 3000,
     hmr: {
       overlay: false,
     },
@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => ({
   // keep it unbundled in dev (served from node_modules) — prod copies live in public/wasm.
   optimizeDeps: { exclude: ["swisseph-wasm"] },
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: [
       { find: "@", replacement: path.resolve(__dirname, "./src") },
       // Dev-only: route JSX through React.createElement so why-did-you-render

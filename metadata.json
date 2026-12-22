@@ -1,0 +1,7 @@
+{
+  "name": "AstraPlan",
+  "description": "A study planner app that lives entirely in your browser, letting you map sessions across the week, drag cards when priorities shift, and see where prep time is piling up.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

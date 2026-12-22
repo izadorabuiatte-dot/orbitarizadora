@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Sheet,
   SheetContent,
@@ -11,15 +11,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Button } from "@/components/base/button";
 import { DeleteEventDialog } from "@/components/delete-event-dialog";
-import { APP_TINT } from "@/lib/tints";
+import { EventTile } from "@/components/event-tile";
 import { formatDayHeader, formatDayLong, type IsoDate } from "@/lib/week-utils";
+import {
+  CUSTOM_ICONS,
+  CUSTOM_COLORS,
+  type CustomIconDef,
+} from "@/lib/subjects";
 import {
   useCreateEvent,
   useUpdateEvent,
   useDeleteEvent,
+  useStudyPlannerStore,
   type Event,
 } from "@/lib/study-planner-store";
+import { AstrologerChat } from "@/components/astrologer-chat";
+import { IconBell, IconCheck, IconPalette, IconRefresh, IconSparkles } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
+import type { DayAstro } from "@/lib/use-astro";
+import { generateCommitmentTip } from "@/lib/transit-tips";
+import { PlanetGlyph, planetKeyFromText } from "@/components/astro-glyphs";
 
+type IconCategory = "all" | "astral" | "estudos" | "rotina" | "lazer";
 
 export interface EventSheetProps {
   open: boolean;
@@ -32,14 +45,14 @@ export interface EventSheetProps {
   weekDays: IsoDate[];
   /** The event being edited (edit mode). */
   event?: Event;
+  /** User's individual transits per day for targeted commitment tips. */
+  astroByDay?: Record<IsoDate, DayAstro>;
 }
 
 /**
- * The Add / Edit Event sheet (screenboard). Slides in from the right so the week
- * grid stays visible behind it. Day chips, a title input, an optional time
- * `input` and an optional observations `textarea`. Edit mode adds a destructive
- * "Delete event" button gated behind an `alert-dialog`. Wires `useCreateEvent`
- * / `useUpdateEvent` / `useDeleteEvent`.
+ * The Add / Edit Event sheet with custom icon selection area.
+ * Slides in from the right so the week grid stays visible behind it.
+ * Provides custom icon and color picking with live preview.
  */
 export function EventSheet({
   open,
@@ -48,33 +61,63 @@ export function EventSheet({
   date,
   weekDays,
   event,
+  astroByDay,
 }: EventSheetProps) {
   const { mutate: createEvent } = useCreateEvent();
   const { mutate: updateEvent } = useUpdateEvent();
   const { mutate: deleteEvent } = useDeleteEvent();
+  const { events: allEvents } = useStudyPlannerStore();
 
   const [day, setDay] = useState<IsoDate>(date);
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const [description, setDescription] = useState("");
-  // No switch for this anymore; kept so editing an event already marked as a
-  // prova keeps its flag (the cards still show it) instead of losing it.
+  const [attention, setAttention] = useState("");
+  const [attentionManual, setAttentionManual] = useState(false);
   const [isTest, setIsTest] = useState(false);
+  const [customIcon, setCustomIcon] = useState<string | undefined>(event?.customIcon);
+  const [customColor, setCustomColor] = useState<string | undefined>(event?.customColor);
+  const [reminderMinutes, setReminderMinutes] = useState<number | undefined>(event?.reminderMinutes);
+  const [iconCategory, setIconCategory] = useState<IconCategory>("all");
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   // Reset the form to the event's values (or blank) whenever the sheet opens.
-  // Valid useEffect: syncing local form state with the external open/event props.
   useEffect(() => {
     if (!open) return;
     setDay(date);
     setTitle(event?.title ?? "");
     setTime(event?.time ?? "");
     setDescription(event?.description ?? "");
+    setAttention(event?.attention ?? "");
+    setAttentionManual(Boolean(event?.attention));
     setIsTest(event?.isTest ?? false);
+    setCustomIcon(event?.customIcon);
+    setCustomColor(event?.customColor);
+    setReminderMinutes(event?.reminderMinutes);
+    setIconCategory("all");
     setError(null);
   }, [open, event, date]);
 
+  const autoTip = useMemo(
+    () => generateCommitmentTip(title, isTest, astroByDay?.[day]),
+    [title, isTest, astroByDay, day],
+  );
+
+  const dayEvents = useMemo(
+    () => allEvents.filter((e) => e.date === day && e.id !== event?.id),
+    [allEvents, day, event?.id],
+  );
+
+  useEffect(() => {
+    if (!open || attentionManual) return;
+    setAttention(autoTip ?? "");
+  }, [open, attentionManual, autoTip]);
+
+  const filteredIcons = useMemo<CustomIconDef[]>(() => {
+    if (iconCategory === "all") return CUSTOM_ICONS;
+    return CUSTOM_ICONS.filter((item) => item.category === iconCategory);
+  }, [iconCategory]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -84,22 +127,32 @@ export function EventSheet({
       return;
     }
 
+    const finalAttention = attention.trim() || undefined;
+
     if (mode === "edit" && event) {
       updateEvent(event.id, {
         title: trimmedTitle,
         description: description.trim() || undefined,
+        attention: finalAttention,
         time: time || undefined,
         durationMinutes: 0,
         isTest,
+        customIcon: customIcon || undefined,
+        customColor: customColor || undefined,
+        reminderMinutes,
       });
     } else {
       createEvent({
         date: day,
         title: trimmedTitle,
         description: description.trim() || undefined,
+        attention: finalAttention,
         time: time || undefined,
         durationMinutes: 0,
         isTest,
+        customIcon: customIcon || undefined,
+        customColor: customColor || undefined,
+        reminderMinutes,
       });
     }
     onOpenChange(false);
@@ -118,14 +171,8 @@ export function EventSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      {/* `data-tint` has to be repeated here: the sheet is portalled onto
-          `<body>`, outside the tinted canvas, so without it the tint variables
-          fall back to the default green and `--color-primary` stays the base
-          purple. See APP_TINT in lib/tints.ts. */}
       <SheetContent
-        data-tint={APP_TINT}
-        style={{ backgroundImage: "var(--tint-gradient)" }}
-        className="flex h-dvh w-full flex-col gap-0 overflow-hidden border-l border-white/20 px-4 text-white sm:max-w-md sm:px-6 [&>button]:text-white/70 [&>button]:hover:text-white"
+        className="flex h-dvh w-full flex-col gap-0 overflow-hidden border-l border-white/25 bg-[#120b36]/45 bg-gradient-to-br from-white/18 via-white/5 to-transparent px-4 text-white shadow-[inset_1px_0_0_rgba(255,255,255,0.28),-20px_0_50px_-12px_rgba(0,0,0,0.6)] backdrop-blur-2xl backdrop-saturate-150 sm:max-w-lg sm:px-6 [&>button]:text-white/75 [&>button]:hover:text-white"
       >
         <SheetHeader>
           <SheetTitle className="type-h3 text-balance text-white">
@@ -135,7 +182,8 @@ export function EventSheet({
 
         <form
           onSubmit={handleSubmit}
-          className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto py-6"
+          noValidate
+          className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto py-5 pr-1"
         >
           {mode === "add" ? (
             <div className="flex flex-col gap-2">
@@ -169,15 +217,12 @@ export function EventSheet({
             <label htmlFor="event-title" className="text-sm font-medium text-white/80">
               Título
             </label>
-            {/* `field-tonal` is the style pack's field treatment for a colored
-                canvas — white at 14% with a white focus glow. `ring-0` drops
-                shadcn's own focus ring, which would draw in the base purple. */}
             <Input
               id="event-title"
               maxLength={200}
               value={title}
               autoFocus
-              placeholder="ex.: Prova de matemática, consulta…"
+              placeholder="ex.: Revisão de física, consulta, meditação…"
               className="field-tonal h-11 focus-visible:ring-0 focus-visible:ring-offset-0"
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -186,17 +231,194 @@ export function EventSheet({
             />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="event-time" className="text-sm font-medium text-white/80">
-              Horário <span className="text-white/55">(opcional)</span>
-            </label>
-            <Input
-              id="event-time"
-              type="time"
-              value={time}
-              className="field-tonal h-11 w-36 focus-visible:ring-0 focus-visible:ring-offset-0"
-              onChange={(e) => setTime(e.target.value)}
-            />
+          {/* Área de Personalização de Ícone e Estilo */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <IconPalette className="size-4 text-white/85" />
+                <span className="text-sm font-semibold text-white">Personalizar Ícone</span>
+              </div>
+              {customIcon || customColor ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomIcon(undefined);
+                    setCustomColor(undefined);
+                  }}
+                  className="text-xs text-white/70 hover:text-white underline"
+                >
+                  Restaurar automático
+                </button>
+              ) : (
+                <span className="text-xs text-white/60">Modo automático</span>
+              )}
+            </div>
+
+            {/* Live Preview Card */}
+            <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-md">
+              <EventTile
+                event={{
+                  title: title || "Título do compromisso",
+                  isTest,
+                  customIcon,
+                  customColor,
+                }}
+                className="size-8"
+              />
+              <div className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-white">
+                  {title || "Pré-visualização do card"}
+                </span>
+                <span className="block text-[11px] text-white/60">
+                  {customIcon
+                    ? `Ícone: ${CUSTOM_ICONS.find((i) => i.id === customIcon)?.label ?? customIcon}`
+                    : "Automático pelo título"}
+                  {customColor
+                    ? ` · Cor: ${CUSTOM_COLORS.find((c) => c.id === customColor)?.label ?? customColor}`
+                    : ""}
+                </span>
+              </div>
+            </div>
+
+            {/* Categorias */}
+            <div className="flex flex-wrap gap-1">
+              {[
+                { id: "all", label: "Todos" },
+                { id: "astral", label: "Astros" },
+                { id: "estudos", label: "Estudos" },
+                { id: "rotina", label: "Rotina" },
+                { id: "lazer", label: "Lazer" },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setIconCategory(cat.id as IconCategory)}
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 text-xs transition-colors",
+                    iconCategory === cat.id
+                      ? "bg-white text-[color:var(--tint-pill-text)] font-semibold shadow-sm"
+                      : "bg-white/10 text-white/75 hover:bg-white/20"
+                  )}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Grade de Ícones Selecionáveis */}
+            <div className="grid grid-cols-6 sm:grid-cols-7 gap-1.5 max-h-44 overflow-y-auto pr-1 py-1 [scrollbar-width:thin]">
+              <button
+                type="button"
+                onClick={() => setCustomIcon(undefined)}
+                title="Automático (reconhecimento por palavras-chave no título)"
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 rounded-xl p-1.5 transition-all text-xs border",
+                  !customIcon
+                    ? "bg-white text-[color:var(--tint-pill-text)] border-white shadow-sm font-semibold scale-102"
+                    : "bg-white/5 border-white/10 text-white/70 hover:bg-white/15 hover:text-white"
+                )}
+              >
+                <IconSparkles className="size-4" />
+                <span className="text-[9px] truncate max-w-full">Auto</span>
+              </button>
+
+              {filteredIcons.map((item) => {
+                const IconComponent = item.icon;
+                const isSelected = customIcon === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setCustomIcon(item.id);
+                      if (!customColor && item.defaultColor) {
+                        setCustomColor(item.defaultColor);
+                      }
+                    }}
+                    title={item.label}
+                    className={cn(
+                      "flex flex-col items-center justify-center gap-1 rounded-xl p-1.5 transition-all text-xs border",
+                      isSelected
+                        ? "bg-white/30 border-white text-white shadow-[0_0_12px_rgba(255,255,255,0.4)] scale-105 font-medium"
+                        : "bg-white/5 border-white/10 text-white/75 hover:bg-white/15 hover:text-white"
+                    )}
+                  >
+                    <IconComponent className="size-4" stroke={1.75} />
+                    <span className="text-[9px] truncate max-w-full">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Paleta de Cores */}
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-white/10">
+              <span className="text-xs text-white/75 font-medium">Cor do ícone</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {CUSTOM_COLORS.map((c) => {
+                  const isSelected = customColor === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setCustomColor(c.id)}
+                      title={c.label}
+                      className={cn(
+                        "size-6 rounded-full transition-all border border-white/30 flex items-center justify-center",
+                        c.previewBg,
+                        isSelected ? "ring-2 ring-white scale-110 shadow-sm" : "opacity-75 hover:opacity-100 hover:scale-105"
+                      )}
+                    >
+                      {isSelected ? <IconCheck className="size-3 text-white drop-shadow" /> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-2">
+              <label htmlFor="event-time" className="text-sm font-medium text-white/80">
+                Horário <span className="text-white/55">(opcional)</span>
+              </label>
+              <Input
+                id="event-time"
+                type="time"
+                value={time}
+                className="field-tonal h-11 w-full focus-visible:ring-0 focus-visible:ring-offset-0"
+                onChange={(e) => setTime(e.target.value)}
+              />
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white/80">
+                <IconBell className="size-3.5 text-cyan-300" />
+                <span>Lembrete</span>
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: "Sem", value: undefined },
+                  { label: "Na hora", value: 0 },
+                  { label: "15m", value: 15 },
+                  { label: "30m", value: 30 },
+                  { label: "1h", value: 60 },
+                ].map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => setReminderMinutes(opt.value)}
+                    className={cn(
+                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      reminderMinutes === opt.value
+                        ? "border-white bg-white text-[color:var(--tint-pill-text)]"
+                        : "border-white/20 bg-white/10 text-white/80 hover:bg-white/20",
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -208,10 +430,58 @@ export function EventSheet({
               maxLength={2000}
               value={description}
               placeholder="Notas, pontos de atenção…"
-              className="field-tonal min-h-24 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="field-tonal min-h-20 focus-visible:ring-0 focus-visible:ring-offset-0"
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
+
+          <div className="relative flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/10 p-3.5 pl-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl before:absolute before:left-2 before:top-3.5 before:bottom-3.5 before:w-px before:rounded-full before:bg-gradient-to-b before:from-slate-300/15 before:via-slate-100/80 before:to-slate-300/15 before:shadow-[0_0_8px_rgba(226,232,240,0.45)]">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="event-attention" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/95">
+                <PlanetGlyph planet={planetKeyFromText(attention || autoTip || "Lua")} className="size-4 text-slate-200 drop-shadow-[0_0_6px_rgba(226,232,240,0.45)]" />
+                <span>Dica pelos trânsitos do dia</span>
+              </label>
+              {autoTip ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAttention(autoTip);
+                    setAttentionManual(false);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs text-white/75 hover:text-white"
+                  title="Atualizar dica com base no título e trânsitos"
+                >
+                  <IconRefresh className="size-3.5" />
+                  <span>Atualizar</span>
+                </button>
+              ) : null}
+            </div>
+            <Textarea
+              id="event-attention"
+              maxLength={300}
+              value={attention}
+              placeholder="Dica rápida gerada pelos trânsitos individuais…"
+              className="field-tonal min-h-16 text-xs leading-relaxed focus-visible:ring-0 focus-visible:ring-offset-0"
+              onChange={(e) => {
+                setAttention(e.target.value);
+                setAttentionManual(true);
+              }}
+            />
+          </div>
+
+          <AstrologerChat
+            title={title}
+            date={day}
+            time={time}
+            isTest={isTest}
+            description={description}
+            astro={astroByDay?.[day]}
+            dayEvents={dayEvents}
+            onApplyTip={(tip) => {
+              setAttention(tip);
+              setAttentionManual(true);
+            }}
+          />
 
           {error ? (
             <p className="text-sm font-medium text-rose-200" role="alert">
@@ -232,10 +502,6 @@ export function EventSheet({
             </div>
           ) : null}
 
-          {/* Primary is the inverted pill the guidelines ask for on a colored
-              screen — solid white, tint-coloured text, a soft lift. The same
-              button the welcome screen's "Start planning" uses, so the app has
-              one primary treatment rather than two. */}
           <SheetFooter className="mt-auto flex-col-reverse gap-2 sm:flex-row sm:justify-start">
             <Button
               type="submit"

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { Button } from "@/components/base/button";
 
@@ -18,6 +19,8 @@ export interface WeekHeadingProps {
    * current week). Disappears the moment any event is saved.
    */
   showHint: boolean;
+  /** Optional brand/logo element placed in this horizontal bar. */
+  brand?: ReactNode;
 }
 
 /**
@@ -33,21 +36,23 @@ export function WeekHeading({
   onToday,
   isCurrentWeek,
   showHint,
+  brand,
 }: WeekHeadingProps) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-4">
-        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+        {brand}
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <Button
             variant="ghost"
             size="icon"
             aria-label="Semana anterior"
             onClick={onPrev}
-            className="size-10 text-white hover:bg-white/10 hover:text-white"
+            className="liquid-glass-pill size-9 text-white hover:text-white"
           >
-            <IconChevronLeft className="size-6" />
+            <IconChevronLeft className="size-5" />
           </Button>
-          <h1 className="type-h1 planner-week-title min-w-0 whitespace-nowrap text-white">
+          <h1 className="font-headline min-w-0 whitespace-nowrap text-[24px] font-normal leading-tight tracking-tight text-white sm:text-4xl lg:text-[clamp(44px,4vw,60px)]">
             {weekTitle}
           </h1>
           <Button
@@ -55,17 +60,17 @@ export function WeekHeading({
             size="icon"
             aria-label="Próxima semana"
             onClick={onNext}
-            className="size-10 text-white hover:bg-white/10 hover:text-white"
+            className="liquid-glass-pill size-9 text-white hover:text-white"
           >
-            <IconChevronRight className="size-6" />
+            <IconChevronRight className="size-5" />
           </Button>
         </div>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           onClick={onToday}
           disabled={isCurrentWeek}
-          className="ml-auto border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white disabled:opacity-40"
+          className="liquid-glass-pill ml-auto px-3.5 text-white hover:text-white disabled:opacity-40"
         >
           Hoje
         </Button>

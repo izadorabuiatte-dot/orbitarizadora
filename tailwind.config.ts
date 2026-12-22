@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import colors from "tailwindcss/colors";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -125,6 +126,13 @@ export default {
   				'Figtree',
   				'sans-serif'
   			],
+      // Display/headline face (Cinzel Decorative, ornate engraved Roman): wordmark
+      // and hero titles only — not UI text.
+      headline: [
+        'var(--font-headline)',
+        'Cinzel Decorative',
+        'serif'
+      ],
   			serif: [
   				'ui-serif',
   				'Georgia',
@@ -219,5 +227,5 @@ export default {
   		}
   	}
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

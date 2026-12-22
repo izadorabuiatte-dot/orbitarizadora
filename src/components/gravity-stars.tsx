@@ -1,28 +1,51 @@
-import { useEffect, useRef, useState } from "react";
-import { Switch } from "@/components/ui/switch";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 
 const KEY = "astraplan:constellations";
+const EVENT = "astraplan:constellations-change";
+
+const subscribe = (cb: () => void) => {
+  window.addEventListener(EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+};
+
+const getSnapshot = () => localStorage.getItem(KEY) !== "off";
+
+export function useConstellations() {
+  const lines = useSyncExternalStore(subscribe, getSnapshot, () => true);
+
+  const setLines = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(getSnapshot()) : next;
+    localStorage.setItem(KEY, value ? "on" : "off");
+    window.dispatchEvent(new Event(EVENT));
+  }, []);
+
+  return [lines, setLines] as const;
+}
 
 type Star = { x: number; y: number; vx: number; vy: number; r: number; o: number; t: number };
 
 /**
  * Gravity Stars background (inspired by Smooth UI): drifting, twinkling stars
  * pulled toward the pointer, with optional constellation lines between close
- * stars. A floating switch turns the lines on and off (saved per device).
+ * stars.
  */
 export function GravityStars() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [lines, setLines] = useState(() => localStorage.getItem(KEY) !== "off");
+  const [lines] = useConstellations();
   const linesRef = useRef(lines);
 
   useEffect(() => {
     linesRef.current = lines;
-    localStorage.setItem(KEY, lines ? "on" : "off");
   }, [lines]);
 
   useEffect(() => {
-    const canvas = ref.current!;
-    const ctx = canvas.getContext("2d")!;
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, raf = 0;
     let stars: Star[] = [];
@@ -91,11 +114,37 @@ export function GravityStars() {
 
   return (
     <>
-      <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-0" />
-      <label className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white backdrop-blur-xl">
-        <Switch checked={lines} onCheckedChange={setLines} aria-label="Linhas de constelação" />
-        Constelações
-      </label>
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <img
+          src="/assets/aistudio/pixnio-1920x1080_a10a776b.jpg"
+          alt=""
+          className="h-full w-full scale-105 object-cover opacity-30 blur-[12px]"
+        />
+      </div>
+      <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[1]" />
     </>
+  );
+}
+
+export function ConstellationIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.65}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={className}
+    >
+      <path d="M5 18L9 11L14 14L19 6" />
+      <path d="M9 11L6 5" />
+      <circle cx="5" cy="18" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="11" r="1.45" fill="currentColor" stroke="none" />
+      <circle cx="14" cy="14" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="19" cy="6" r="1.45" fill="currentColor" stroke="none" />
+      <circle cx="6" cy="5" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
   );
 }

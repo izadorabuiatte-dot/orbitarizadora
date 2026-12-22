@@ -6,9 +6,41 @@
  * Imported AFTER index.css — these values override the neutral defaults.
  */
 
+/* Arquivo TTF baixado pela dona do app (CinzelDecorative-Regular.ttf,
+   OFL — ver public/fonts/OFL.txt). Escopo autorizado em 14/12/2026:
+   título da página inicial (hero, já em maiúsculas no texto) e o
+   nome ao lado da logo (brandmark, via text-transform). */
+@font-face {
+  font-family: "Cinzel Decorative Local";
+  src: url("/fonts/CinzelDecorative-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+.font-home-title {
+  font-family: "Cinzel Decorative Local", "Cinzel Decorative", Georgia, serif;
+}
+/* Frase abaixo do título da hero: serifada como na landing (pedido da dona). */
+.hero-tagline {
+  font-family: Georgia, "Times New Roman", serif;
+}
+/* Nome ao lado da logo: mesma fonte local, em maiúsculas (o floreio
+   das maiúsculas é o desenho desejado no wordmark). */
+.font-brandmark {
+  font-family: "Cinzel Decorative Local", "Cinzel Decorative", Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 :root {
   --font-heading: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Headline/display face — Cinzel Decorative (ornate engraved Roman
+     capitals, celestial/fantasy feel; escolha da dona do app em 14/12/2026,
+     inspirada na capa de "Os DescAMinhos de June Farrow"). Google Font
+     OFL, Latin-ext (acentos PT). O preset "Headline" do Edits é uma
+     animação, não fonte; o reveal palavra-por-palavra está em
+     .headline-word abaixo. */
+  --font-headline: "Cinzel Decorative Local", "Cinzel Decorative", Georgia, "Times New Roman", serif;
   --font-heading-weight: 700;
   --font-body-weight: 400;
 
@@ -155,16 +187,41 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .type-hsuper {
+  font-family: var(--font-headline);
   font-size: clamp(56px, 7vw, 112px);
   line-height: 0.9;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-weight: 400;
 }
 .type-h1 {
+  font-family: var(--font-headline);
   font-size: clamp(44px, 5vw, 72px);
   line-height: 1;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+}
+
+/* Edits-style "Headline" reveal: words pop in one after another, like a
+   title following the voice. Used by HeadlineWords (tools/headline-words).
+   Delay is set inline per word; reduced-motion rule below neutralizes it. */
+.headline-word {
+  display: inline-block;
+  opacity: 0;
+  margin-right: 0.28em;
+  animation: headline-word-in 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+.headline-word:last-child {
+  margin-right: 0;
+}
+@keyframes headline-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @media (max-width: 639px) {

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   DndContext,
@@ -21,6 +21,7 @@ import { Reveal, RevealItem } from "@/components/tools/reveal";
 import { DayColumn } from "@/components/day-column";
 import type { DayAstro } from "@/lib/use-astro";
 import { EventTile } from "@/components/event-tile";
+import { PlanetGlyph, planetKeyFromText } from "@/components/astro-glyphs";
 import { DeleteEventDialog } from "@/components/delete-event-dialog";
 import {
   useWeekEvents,
@@ -38,6 +39,8 @@ export interface WeekGridProps {
   onAdd: (date: IsoDate) => void;
   /** Open the Edit sheet for an event. */
   onEdit: (event: Event) => void;
+  /** Whether the horizontal floating drift animation is active. */
+  autoScroll?: boolean;
 }
 
 /**
@@ -59,7 +62,7 @@ const dropAnimation: DropAnimation = {
  * `useReorderEvents` in `onDragEnd`. Also owns the card-menu delete confirm and
  * the `Reveal` immediate stagger on entry.
  */
-export function WeekGrid({ weekDays, onAdd, onEdit, astroByDay }: WeekGridProps & { astroByDay?: Record<IsoDate, DayAstro> }) {
+export function WeekGrid({ weekDays, onAdd, onEdit, astroByDay, autoScroll = true }: WeekGridProps & { astroByDay?: Record<IsoDate, DayAstro> }) {
   const { eventsByDay } = useWeekEvents(weekDays);
   const { totalsByDay } = useDayTotals(weekDays);
   const { mutate: deleteEvent } = useDeleteEvent();
@@ -67,6 +70,42 @@ export function WeekGrid({ weekDays, onAdd, onEdit, astroByDay }: WeekGridProps 
 
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [activeEvent, setActiveEvent] = useState<Event | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !autoScroll) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let raf = 0;
+    let last = performance.now();
+    let acc = el.scrollLeft;
+    let dir = 1;
+
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const max = el.scrollWidth - el.clientWidth;
+      if (!pausedRef.current && !activeEvent && max > 4) {
+        acc += dir * (dt * 0.032);
+        if (acc >= max) {
+          acc = max;
+          dir = -1;
+        } else if (acc <= 0) {
+          acc = 0;
+          dir = 1;
+        }
+        el.scrollLeft = acc;
+      } else {
+        acc = el.scrollLeft;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [autoScroll, activeEvent]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -141,49 +180,75 @@ export function WeekGrid({ weekDays, onAdd, onEdit, astroByDay }: WeekGridProps 
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <Reveal
-          immediate
-          className="grid snap-x snap-mandatory grid-flow-col auto-cols-[minmax(17rem,82vw)] gap-3 overflow-x-auto overscroll-x-contain pb-3 pr-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[minmax(18rem,42vw)] lg:grid-flow-row lg:auto-cols-auto lg:grid-cols-7 lg:overflow-visible lg:pb-0 lg:pr-0"
+        <div
+          ref={scrollRef}
+          onMouseEnter={() => { pausedRef.current = true; }}
+          onMouseLeave={() => { pausedRef.current = false; }}
+          onPointerDown={() => { pausedRef.current = true; }}
+          onPointerUp={() => { pausedRef.current = false; }}
+          onFocusCapture={() => { pausedRef.current = true; }}
+          onBlurCapture={() => { pausedRef.current = false; }}
+          style={{
+            WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 36px, #000 calc(100% - 48px), transparent 100%)",
+            maskImage: "linear-gradient(90deg, transparent 0%, #000 36px, #000 calc(100% - 48px), transparent 100%)",
+          }}
+          className="glass-week-grid-bleed -ml-4 -mr-16 overflow-x-auto overscroll-x-contain pb-4 pl-4 pt-1 pr-16 [scrollbar-width:thin] sm:-ml-6 sm:pl-6 sm:-mr-20 sm:pr-20"
         >
-          {weekDays.map((day) => (
-            <RevealItem key={day} className="snap-start">
-              <DayColumn
-                date={day}
-                events={eventsByDay[day] ?? []}
-                totalMinutes={totalsByDay[day] ?? 0}
-                isToday={isToday(day)}
-                astro={astroByDay?.[day]}
-                onAddClick={onAdd}
-                onEventClick={onEdit}
-                onEventDelete={setPendingDeleteId}
-              />
-            </RevealItem>
-          ))}
-        </Reveal>
+          <Reveal
+            immediate
+            className="flex w-max items-stretch gap-4"
+          >
+            {weekDays.map((day) => (
+              <RevealItem key={day} className="flex w-[260px] shrink-0 flex-col sm:w-[272px] [&>*]:flex-1">
+                <DayColumn
+                  date={day}
+                  events={eventsByDay[day] ?? []}
+                  totalMinutes={totalsByDay[day] ?? 0}
+                  isToday={isToday(day)}
+                  astro={astroByDay?.[day]}
+                  onAddClick={onAdd}
+                  onEventClick={onEdit}
+                  onEventDelete={setPendingDeleteId}
+                />
+              </RevealItem>
+            ))}
+          </Reveal>
+        </div>
 
         {createPortal(
           <DragOverlay dropAnimation={dropAnimation}>
             {activeEvent ? (
-              <Card className="drag-lift cursor-grabbing gap-2 rounded-xl border-0 p-2.5">
+              <Card className="card-glass drag-lift cursor-grabbing gap-2 rounded-xl border-0 p-2.5 text-white">
                 <div className="grid grid-cols-[auto_1fr] items-start gap-x-2 lg:gap-y-2">
                   <EventTile event={activeEvent} />
                   <div className="min-w-0 lg:col-span-2">
-                    <span className="block break-words text-sm font-medium leading-5 text-foreground">
+                    <span className="block break-words text-sm font-medium leading-5 text-white">
                       {activeEvent.title}
                     </span>
                     {activeEvent.description ? (
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      <p className="mt-0.5 truncate text-xs text-white/65">
                         {activeEvent.description}
                       </p>
                     ) : null}
+                    {activeEvent.attention ? (
+                      <div className="relative mt-1.5 flex items-start gap-1.5 pl-2 text-[11px] font-light leading-4 text-slate-200/85 before:absolute before:inset-y-0.5 before:left-0 before:w-px before:bg-gradient-to-b before:from-white/85 before:via-slate-200/55 before:to-transparent before:shadow-[0_0_8px_rgba(255,255,255,0.65)]">
+                        <span
+                          aria-hidden
+                          className="flex h-4 w-3.5 shrink-0 items-center justify-center text-white/95 drop-shadow-[0_0_5px_rgba(255,255,255,0.75)]"
+                        >
+                          <PlanetGlyph planet={planetKeyFromText(activeEvent.attention)} className="size-3.5" />
+                        </span>
+                        <span className="min-w-0 flex-1">{activeEvent.attention}</span>
+                      </div>
+                    ) : null}
                     <div className="mt-1.5">
                       {activeEvent.isTest ? (
-                        <Badge color="amber">
+                        <Badge color="amber" className="bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/25">
                           <IconFlag className="size-3" />
                           Prova
                         </Badge>
                       ) : activeEvent.time ? (
-                        <Badge color="gray" className="whitespace-nowrap">{activeEvent.time}</Badge>
+                        <Badge color="gray" className="whitespace-nowrap bg-white/10 text-white/85 tabular-nums">{activeEvent.time}</Badge>
                       ) : null}
                     </div>
                   </div>

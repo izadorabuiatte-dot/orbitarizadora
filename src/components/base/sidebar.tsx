@@ -56,7 +56,6 @@ export {
 import { SidebarProvider as ShadcnSidebarProvider, useSidebar as useShadcnSidebar } from "@/components/ui/sidebar"
 
 // Debug tracing disabled; keep calls as no-ops so nothing reaches the console.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const debugLog = (..._args: unknown[]): void => {};
 export { useShadcnSidebar }
 
@@ -126,12 +125,13 @@ function peekReducer(state: PeekState, action: PeekAction): PeekState {
       if (state.isExpanded) return state
       return { ...state, isExpanded: true, isOpen: false, isAnimating: true }
 
-    case "COLLAPSE":
+    case "COLLAPSE": {
       debugLog(`[reducer] COLLAPSE from=${action.from} was=${state.isExpanded}`)
       if (!state.isExpanded) return state
       // Mobile: close fully (no peek). Desktop: transition to peek.
       const nextIsOpen = typeof window !== "undefined" && window.innerWidth < MOBILE_BREAKPOINT ? false : true
       return { ...state, isExpanded: false, isOpen: nextIsOpen, isAnimating: true }
+    }
 
     case "OPEN_PEEK":
       if (state.isOpen || state.isExpanded) return state

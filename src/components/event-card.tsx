@@ -5,12 +5,17 @@ import {
   IconPencil,
   IconTrash,
   IconFlag,
+  IconCalendarCheck,
+  IconClock,
+  IconAlertCircle,
+  IconBell,
 } from "@tabler/icons-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/base/badge";
 import { EventTile } from "@/components/event-tile";
+import { PlanetGlyph, planetKeyFromText } from "@/components/astro-glyphs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -115,11 +120,11 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
             outlineOffset: "1px",
           }}
           className={cn(
-            "card-glass cursor-pointer gap-0 rounded-xl border-0 p-3 shadow-sm transition-shadow hover:shadow-md lg:p-2.5",
+            "card-glass cursor-pointer gap-0 rounded-xl border-0 p-3 text-white shadow-sm transition-all hover:bg-white/[0.04] lg:p-2.5",
             // Origin slot while the card is in the air: a dashed, empty gap —
             // so it reads as "this card was lifted out of here".
             isDragging &&
-              "border-2 border-dashed border-muted-foreground/40 bg-transparent shadow-none [&_*]:invisible",
+              "border-2 border-dashed border-white/25 bg-transparent shadow-none [&_*]:invisible",
           )}
         >
           {/* In the narrow 7-column week the text drops under the tile so titles keep whole words. */}
@@ -127,56 +132,125 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
             <button
               type="button"
               aria-label="Arraste para reordenar"
-              className="group/handle relative -m-0.5 shrink-0 cursor-grab touch-none rounded-lg p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+              className="group/handle relative -m-0.5 shrink-0 cursor-grab touch-none rounded-lg p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:cursor-grabbing"
               {...attributes}
               {...listeners}
             >
               <EventTile event={event} />
               <span
                 aria-hidden
-                className="absolute inset-0.5 flex items-center justify-center rounded-[7px] bg-white/90 text-muted-foreground opacity-0 transition-opacity group-hover/handle:opacity-100 group-focus-visible/handle:opacity-100"
+                className="absolute inset-0.5 flex items-center justify-center rounded-[7px] bg-black/65 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover/handle:opacity-100 group-focus-visible/handle:opacity-100"
               >
                 <IconGripVertical className="size-4" />
               </span>
             </button>
             <div className="min-w-0 lg:col-span-3 lg:row-start-2">
-              <span className="block break-words text-sm font-medium leading-5 text-foreground">
+              <span className="block break-words text-sm font-medium leading-5 text-white">
                 {event.title}
               </span>
               {event.description ? (
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                <p className="mt-0.5 truncate text-xs text-white/65">
                   {event.description}
                 </p>
               ) : null}
               {event.attention ? (
-                <p className="mt-1 rounded-md bg-amber-100/80 px-1.5 py-1 text-[11px] font-medium leading-4 text-amber-900">
-                  ⚠ {event.attention}
-                </p>
+                <div className="relative mt-1.5 flex items-start gap-1.5 pl-2 text-[11px] font-light leading-4 text-slate-200/85 before:absolute before:inset-y-0.5 before:left-0 before:w-px before:bg-gradient-to-b before:from-white/85 before:via-slate-200/55 before:to-transparent before:shadow-[0_0_8px_rgba(255,255,255,0.65)]">
+                  <span
+                    aria-hidden
+                    className="flex h-4 w-3.5 shrink-0 items-center justify-center text-white/95 drop-shadow-[0_0_5px_rgba(255,255,255,0.75)]"
+                  >
+                    <PlanetGlyph planet={planetKeyFromText(event.attention)} className="size-3.5" />
+                  </span>
+                  <span className="min-w-0 flex-1">{event.attention}</span>
+                </div>
               ) : null}
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {event.isTest ? (
-                  <Badge color="amber">
+                  <Badge color="amber" className="bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/25">
                     <IconFlag className="size-3" />
                     Prova
                   </Badge>
                 ) : null}
                 {event.time ? (
-                  <Badge color="gray" className="whitespace-nowrap tabular-nums">
+                  <Badge color="gray" className="whitespace-nowrap bg-white/10 text-white/85 tabular-nums">
                     {event.time}
+                  </Badge>
+                ) : null}
+                {event.reminderMinutes !== undefined ? (
+                  <Badge
+                    color="gray"
+                    className="whitespace-nowrap bg-cyan-400/15 text-cyan-200 ring-1 ring-cyan-300/25"
+                    title={
+                      event.reminderMinutes === 0
+                        ? "Lembrete na hora do compromisso"
+                        : `Lembrete ${event.reminderMinutes} min antes`
+                    }
+                  >
+                    <IconBell className="size-3" />
+                    {event.reminderMinutes === 0 ? "Na hora" : `${event.reminderMinutes}m`}
                   </Badge>
                 ) : null}
               </div>
             </div>
-            <DropdownMenu onOpenChange={setMenuOpen}>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Ações"
-                  className="-mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground lg:col-start-3 lg:row-start-1 lg:size-6"
-                >
-                  <IconDots className="size-4" />
-                </button>
-              </DropdownMenuTrigger>
+            <div className="-mr-1 flex items-center gap-1 lg:col-start-3 lg:row-start-1">
+              {(() => {
+                const syncState: "synced" | "error" | "pending" =
+                  event.googleSyncStatus === "error"
+                    ? "error"
+                    : event.googleEventId || event.googleSyncStatus === "synced"
+                      ? "synced"
+                      : "pending";
+
+                const statusMeta = {
+                  synced: {
+                    label: "Sincronizado com o Google Agenda",
+                    dot: "bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.75)]",
+                    iconColor: "text-emerald-300",
+                    Icon: IconCalendarCheck,
+                  },
+                  pending: {
+                    label: "Pendente de sincronização com o Google Agenda",
+                    dot: "bg-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,0.65)]",
+                    iconColor: "text-amber-300/85",
+                    Icon: IconClock,
+                  },
+                  error: {
+                    label: event.googleSyncError
+                      ? `Erro de sincronização: ${event.googleSyncError}`
+                      : "Erro na sincronização com o Google Agenda",
+                    dot: "bg-rose-400 shadow-[0_0_8px_2px_rgba(251,113,133,0.85)] animate-pulse",
+                    iconColor: "text-rose-300",
+                    Icon: IconAlertCircle,
+                  },
+                }[syncState];
+
+                return (
+                  <span
+                    title={statusMeta.label}
+                    aria-label={statusMeta.label}
+                    className="group/sync relative inline-flex h-5 items-center gap-1 rounded-md px-1"
+                  >
+                    <span aria-hidden className={cn("size-1.5 rounded-full", statusMeta.dot)} />
+                    <statusMeta.Icon className={cn("size-3.5", statusMeta.iconColor)} stroke={1.9} />
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none absolute right-0 bottom-full z-50 mb-1.5 hidden w-max max-w-[200px] rounded-lg border border-white/20 bg-[#120b36]/95 px-2 py-1 text-[11px] font-medium leading-tight text-white shadow-xl backdrop-blur-md group-hover/sync:block"
+                    >
+                      {statusMeta.label}
+                    </span>
+                  </span>
+                );
+              })()}
+              <DropdownMenu onOpenChange={setMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Ações"
+                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-white/60 hover:bg-white/10 hover:text-white lg:size-6"
+                  >
+                    <IconDots className="size-4" />
+                  </button>
+                </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-36">
                 {actions.map((action, i) => (
                   <div key={action.key}>
@@ -197,6 +271,7 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+            </div>
           </div>
         </Card>
       </ContextMenuTrigger>

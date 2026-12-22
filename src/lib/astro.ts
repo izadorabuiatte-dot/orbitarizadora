@@ -10,6 +10,13 @@ export const SIGNS = [
   "Libra", "Escorpião", "Sagitário", "Capricórnio", "Aquário", "Peixes",
 ] as const;
 
+export type ZodiacElement = "Fogo" | "Terra" | "Ar" | "Água";
+export const SIGN_ELEMENTS: readonly ZodiacElement[] = [
+  "Fogo", "Terra", "Ar", "Água",
+  "Fogo", "Terra", "Ar", "Água",
+  "Fogo", "Terra", "Ar", "Água",
+] as const;
+
 export const PLANETS = [
   { key: "sun", id: 0, name: "Sol", glyph: "☉" },
   { key: "moon", id: 1, name: "Lua", glyph: "☽" },
@@ -21,6 +28,7 @@ export const PLANETS = [
   { key: "uranus", id: 7, name: "Urano", glyph: "♅" },
   { key: "neptune", id: 8, name: "Netuno", glyph: "♆" },
   { key: "pluto", id: 9, name: "Plutão", glyph: "♇" },
+  { key: "north_node", id: 11, name: "Nodo Norte", glyph: "☊" },
 ] as const;
 
 export const ASPECTS = [
@@ -57,25 +65,56 @@ export function signOf(lon: number) {
   const within = l - idx * 30;
   const d = Math.floor(within);
   const m = Math.floor((within - d) * 60);
-  return { sign: SIGNS[idx], index: idx, degree: d, minute: m, label: `${d}°${String(m).padStart(2, "0")}' ${SIGNS[idx]}` };
+  return {
+    sign: SIGNS[idx],
+    element: SIGN_ELEMENTS[idx],
+    index: idx,
+    degree: d,
+    minute: m,
+    label: `${d}°${String(m).padStart(2, "0")}' ${SIGNS[idx]}`,
+  };
+}
+
+/** Determine which Placidus house (1..12) an ecliptic longitude falls into. */
+export function houseOfLon(lon: number, houses: number[] | null | undefined): number | null {
+  if (!houses || houses.length < 12) return null;
+  const l = norm(lon);
+  for (let i = 0; i < 12; i++) {
+    const start = norm(houses[i]);
+    const end = norm(houses[(i + 1) % 12]);
+    const span = norm(end - start);
+    const offset = norm(l - start);
+    if (offset < span) return i + 1;
+  }
+  return 1;
 }
 
 /** Offset (minutes) of an IANA zone at a given UTC instant, using the browser's historical tz data. */
 function tzOffsetMinutes(utcMs: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit",
-  }).formatToParts(new Date(utcMs));
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
-  return Math.round((asUtc - utcMs) / 60000);
+  const safeMs = Number.isFinite(utcMs) ? utcMs : Date.now();
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+    }).formatToParts(new Date(safeMs));
+    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+    const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+    return Number.isFinite(asUtc) ? Math.round((asUtc - safeMs) / 60000) : 0;
+  } catch {
+    return 0;
+  }
 }
 
 /** Local wall-clock time in `timeZone` → UTC instant (handles DST / historical offsets). */
 export function zonedToUtc(date: string, time: string, timeZone: string): Date {
-  const [y, mo, d] = date.split("-").map(Number);
-  const [h, mi] = time.split(":").map(Number);
-  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  const [y, mo, d] = (date || "").split("-").map(Number);
+  const [h, mi] = (time || "12:00").split(":").map(Number);
+  if (!Number.isFinite(y) || !Number.isFinite(mo) || !Number.isFinite(d)) {
+    return new Date();
+  }
+  const safeH = Number.isFinite(h) ? h : 12;
+  const safeMi = Number.isFinite(mi) ? mi : 0;
+  const guess = Date.UTC(y, mo - 1, d, safeH, safeMi);
   let utc = guess - tzOffsetMinutes(guess, timeZone) * 60000;
   utc = guess - tzOffsetMinutes(utc, timeZone) * 60000;
   return new Date(utc);
@@ -90,7 +129,7 @@ function positionsAt(swe: SwissEphType, jd: number): Position[] {
   const flags = swe.SEFLG_SWIEPH | swe.SEFLG_SPEED;
   return PLANETS.map((p) => {
     const r = swe.calc_ut(jd, p.id, flags);
-    return { name: p.name, glyph: p.glyph, lon: norm(r[0]), retro: r[3] < 0 };
+    return { name: p.name, glyph: p.glyph, lon: norm(r[0]), retro: p.id <= 9 && r[3] < 0 };
   });
 }
 
@@ -108,6 +147,39 @@ export async function computeNatal(b: BirthData): Promise<NatalChart> {
 export async function computeTransits(isoDate: string, timeZone: string): Promise<Position[]> {
   const swe = await loadSwe();
   return positionsAt(swe, julianDay(swe, zonedToUtc(isoDate, "12:00", timeZone)));
+}
+
+/** Planet positions at any local wall-clock `isoDate` + `time` ("HH:MM") in `timeZone`. */
+export async function computeTransitsAt(isoDate: string, time: string, timeZone: string): Promise<Position[]> {
+  const swe = await loadSwe();
+  const safeTime = /^\d{2}:\d{2}$/.test(time) ? time : "12:00";
+  return positionsAt(swe, julianDay(swe, zonedToUtc(isoDate, safeTime, timeZone)));
+}
+
+/** Current local wall-clock `{ date: "YYYY-MM-DD", time: "HH:MM" }` in `timeZone`. */
+export function currentWallClock(timeZone: string, now = new Date()): { date: string; time: string } {
+  const safeNow = Number.isFinite(now.getTime()) ? now : new Date();
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).formatToParts(safeNow);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+    return {
+      date: `${get("year")}-${get("month")}-${get("day")}`,
+      time: `${get("hour")}:${get("minute")}`,
+    };
+  } catch {
+    return {
+      date: safeNow.toISOString().slice(0, 10),
+      time: safeNow.toISOString().slice(11, 16),
+    };
+  }
 }
 
 export const PHASES = [
@@ -145,6 +217,10 @@ export function transitAspects(transits: Position[], natal: NatalChart, limit = 
 
 export function describeAspect(a: Aspect) {
   return `${a.transit.name} em ${a.aspect.name} com seu ${a.natal.name}`;
+}
+
+export function describeSkyAspect(a: Aspect) {
+  return `${a.transit.name} em ${a.aspect.name} com ${a.natal.name}`;
 }
 
 /** Aspects between the day's transiting planets themselves (the sky of the day), tightest first. */
@@ -306,7 +382,7 @@ export async function dayHighlights(isoDate: string, timeZone: string, natal?: N
   const out: DayHighlights = { retroStarts: [], ingresses: [], exact: null };
 
   for (const p of PLANETS) {
-    if (p.id > 1 && spd(startJd, p.id) >= 0 && spd(end, p.id) < 0)
+    if (p.id > 1 && p.id <= 9 && spd(startJd, p.id) >= 0 && spd(end, p.id) < 0)
       out.retroStarts.push({ name: p.name, glyph: p.glyph, at: bisect((jd) => spd(jd, p.id) < 0, startJd, end) });
     if (p.id <= 1) {
       const s0 = Math.floor(lon(startJd, p.id) / 30), s1 = Math.floor(lon(end, p.id) / 30);

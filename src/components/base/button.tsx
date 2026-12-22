@@ -2,7 +2,7 @@ import { Button as ShadcnButton, type ButtonProps as ShadcnButtonProps } from "@
 import { cn } from "@/lib/utils";
 import * as React from "react";
 
-export interface ButtonProps extends ShadcnButtonProps {}
+export type ButtonProps = ShadcnButtonProps;
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, ...props }, ref) => {

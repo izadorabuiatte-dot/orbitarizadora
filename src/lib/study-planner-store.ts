@@ -36,6 +36,18 @@ export interface Event {
   isTest: boolean;
   /** Stable sort key within a day, 0-based; maintained by drag reorder. */
   order: number;
+  /** Optional custom icon id selected by the user. */
+  customIcon?: string;
+  /** Optional custom color id selected by the user. */
+  customColor?: string;
+  /** Optional Google Calendar event ID when synced. */
+  googleEventId?: string;
+  /** Sync state with Google Calendar. */
+  googleSyncStatus?: "synced" | "pending" | "error";
+  /** Optional error message if Google Calendar sync failed. */
+  googleSyncError?: string;
+  /** Optional reminder lead time in minutes before the event (0, 15, 30, 60). */
+  reminderMinutes?: number;
 }
 
 /** Shape written to localStorage. */
@@ -72,14 +84,31 @@ function sanitizeEvent(raw: unknown): Event | null {
   const title = cleanText(r.title, MAX_TITLE);
   if (!id || !date || !title) return null;
   const description = cleanText(r.description, MAX_DESCRIPTION);
+  const attention = cleanText(r.attention, 400);
+  const time = typeof r.time === "string" ? cleanText(r.time, 10) : "";
   return {
     id,
     date: date as IsoDate,
     title,
     ...(description ? { description } : {}),
+    ...(attention ? { attention } : {}),
+    ...(time ? { time } : {}),
     durationMinutes: cleanMinutes(r.durationMinutes),
     isTest: r.isTest === true,
     order: typeof r.order === "number" && Number.isFinite(r.order) ? r.order : 0,
+    ...(typeof r.customIcon === "string" && r.customIcon ? { customIcon: cleanText(r.customIcon, 60) } : {}),
+    ...(typeof r.customColor === "string" && r.customColor ? { customColor: cleanText(r.customColor, 40) } : {}),
+    ...(typeof r.googleEventId === "string" && r.googleEventId ? { googleEventId: cleanText(r.googleEventId, 256) } : {}),
+    ...(r.googleSyncStatus === "synced" || r.googleSyncStatus === "pending" || r.googleSyncStatus === "error"
+      ? { googleSyncStatus: r.googleSyncStatus }
+      : {}),
+    ...(typeof r.googleSyncError === "string" && r.googleSyncError ? { googleSyncError: cleanText(r.googleSyncError, 240) } : {}),
+    ...(typeof r.reminderMinutes === "number" &&
+    Number.isFinite(r.reminderMinutes) &&
+    r.reminderMinutes >= 0 &&
+    r.reminderMinutes <= 1440
+      ? { reminderMinutes: Math.round(r.reminderMinutes) }
+      : {}),
   };
 }
 
@@ -351,7 +380,7 @@ export function useCopyWeekAsText(weekDays: IsoDate[]): {
 
   const copy = useCallback(
     async (weekTitle: string) => {
-      const lines: string[] = [`Planner AstraPlan — ${weekTitle}`, ""];
+      const lines: string[] = [`Planner Órbita — ${weekTitle}`, ""];
 
       for (const day of weekDays) {
         lines.push(formatDayLong(day));

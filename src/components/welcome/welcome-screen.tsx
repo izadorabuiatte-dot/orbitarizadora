@@ -3,6 +3,7 @@ import { NatalChartIcon } from "@/components/tools/natal-chart-icon";
 import { Button } from "@/components/base/button";
 import { AppIcon } from "@/components/tools/app-icon";
 import { Reveal, RevealItem } from "@/components/tools/reveal";
+import { HeadlineWords } from "@/components/tools/headline-words";
 import { Marquee } from "./marquee";
 import { DayColumnSet } from "./showcase";
 
@@ -37,9 +38,9 @@ export function WelcomeScreen() {
               field — the thing most worth keeping generous. */}
           <div className="flex shrink-0 flex-col items-center gap-5 px-4 pb-12 pt-4 text-center sm:gap-6 sm:pb-16 sm:pt-8 [@media(max-height:900px)]:gap-4 [@media(max-height:900px)]:pb-8 [@media(max-height:900px)]:pt-0">
             <AppIcon bare icon={<NatalChartIcon size={52} />} className="[@media(max-height:800px)]:hidden" />
-            <h1 className="type-h1 text-balance">AstraPlan</h1>
-            <p className="max-w-md text-pretty text-lg text-white/70">
-              Sua agenda guiada pelo céu do dia e pelo seu mapa astral.
+            <h1 className="type-h1 font-headline font-home-title tracking-[0.06em] text-balance">ÓRBITA</h1>
+            <p className="hero-tagline max-w-md text-pretty text-lg text-white/70">
+              <HeadlineWords text="Sua agenda guiada pelo céu do dia e pelo seu mapa astral." />
             </p>
             {/* Full width on a phone so the tap target keeps its 44px height;
                 auto width from `sm` up, where a wide button looks stranded. */}
